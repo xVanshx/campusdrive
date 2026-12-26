@@ -5,7 +5,7 @@ import { generateShareToken, hashShareToken } from '@/lib/crypto';
 import { withAnonymous, withUser } from '@/lib/db/pool';
 import { fileTypeFromMime } from '@/lib/files/validation';
 import { logActivity } from './activity';
-import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
+import { consumeAnonymousRateLimit, consumeRateLimit, RATE_LIMITS } from './rate-limit';
 import { getMembership, type WorkspaceRole } from './usage';
 
 export type ShareLinkStatus = 'active' | 'expired' | 'revoked';
@@ -53,14 +53,14 @@ export const shareLinksQuerySchema = z.object({
  * Expiry is exactly APP_CONFIG.shareLinkTtlSeconds (10 minutes) from creation.
  */
 export async function createShareLink(userId: string, fileId: string): Promise<CreatedShareLink> {
-  return withUser(userId, async (tx) => {
-    await enforceRateLimit(
-      tx,
-      `share-create:${userId}`,
-      RATE_LIMITS.shareCreate,
-      'Too many share links created. Please wait a moment and try again.',
-    );
+  await consumeRateLimit({
+    userId,
+    key: `share-create:${userId}`,
+    rule: RATE_LIMITS.shareCreate,
+    message: 'Too many share links created. Please wait a moment and try again.',
+  });
 
+  return withUser(userId, async (tx) => {
     const fileResult = await tx.query<{ id: string; tenant_id: string; name: string }>(
       `select id, tenant_id, name from public.files where id = $1`,
       [fileId],
@@ -242,16 +242,14 @@ export type ShareResolveResult =
  */
 export async function resolvePublicShareToken(token: string): Promise<ShareResolveResult> {
   const tokenHash = hashShareToken(token);
-  return withAnonymous(async (tx) => {
-    const allowed = await tx.query<{ allowed: boolean }>(`select public.app_rate_limit($1, $2, $3) as allowed`, [
-      `share-resolve:${tokenHash}`,
-      RATE_LIMITS.shareResolve.limit,
-      RATE_LIMITS.shareResolve.windowSeconds,
-    ]);
-    if (allowed.rows[0]?.allowed !== true) {
-      return { status: 'rate_limited' as const };
-    }
 
+  // Committed separately (own transaction) so every hit counts toward the limit.
+  const allowed = await consumeAnonymousRateLimit(`share-resolve:${tokenHash}`, RATE_LIMITS.shareResolve);
+  if (!allowed) {
+    return { status: 'rate_limited' as const };
+  }
+
+  return withAnonymous(async (tx) => {
     const resolved = await tx.query<{
       status: string;
       share_link_id: string | null;

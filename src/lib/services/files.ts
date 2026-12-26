@@ -15,7 +15,7 @@ import {
   type StoredObjectRef,
 } from '@/lib/storage';
 import { logActivity } from './activity';
-import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
+import { consumeRateLimit, RATE_LIMITS } from './rate-limit';
 import { getMembership, getUsage, recordUsageSnapshot, type UsageSummary, type WorkspaceRole } from './usage';
 
 // ---------------------------------------------------------------------------
@@ -396,14 +396,15 @@ export async function finalizeUpload(input: FinalizeUploadInput): Promise<Finali
   const mime = content.detected.mime;
   const newObjectId = randomUUID();
 
+  await consumeRateLimit({
+    userId: input.userId,
+    key: `upload:${input.userId}`,
+    rule: RATE_LIMITS.upload,
+    message: 'You are uploading too quickly. Please wait a moment and try again.',
+  });
+
   const outcome = await withUser(input.userId, async (tx) => {
     const membership = await getMembership(tx, input.tenantId, input.userId);
-    await enforceRateLimit(
-      tx,
-      `upload:${input.userId}`,
-      RATE_LIMITS.upload,
-      'You are uploading too quickly. Please wait a moment and try again.',
-    );
 
     // Serialize every storage-changing operation for this tenant. This is the
     // atomic reservation that makes the 15 MB quota safe under concurrency.
@@ -638,9 +639,15 @@ export async function initiateDirectUpload(
     throw apiErrors.unsupportedFile(`The file's declared type (${declared}) does not match the ".${nameCheck.ext}" extension.`);
   }
 
+  await consumeRateLimit({
+    userId,
+    key: `upload:${userId}`,
+    rule: RATE_LIMITS.upload,
+    message: 'You are uploading too quickly. Please wait a moment and try again.',
+  });
+
   await withUser(userId, async (tx) => {
     const membership = await getMembership(tx, input.tenantId, userId);
-    await enforceRateLimit(tx, `upload:${userId}`, RATE_LIMITS.upload, 'You are uploading too quickly. Please wait a moment and try again.');
 
     // A single file can never exceed the total quota — reject before issuing a
     // signed upload URL. The exact remaining-space check happens at finalize.

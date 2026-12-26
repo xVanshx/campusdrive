@@ -6,7 +6,7 @@ import { generateInviteCode, hashInviteCode, normalizeInviteCode } from '@/lib/c
 import { withUser, type Tx } from '@/lib/db/pool';
 import { usagePercent } from '@/lib/format';
 import { logActivity } from './activity';
-import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
+import { consumeRateLimit, RATE_LIMITS } from './rate-limit';
 import { getMembership, recordUsageSnapshot, requireOwner, type WorkspaceRole } from './usage';
 
 export type TenantSummary = {
@@ -168,14 +168,15 @@ export async function getTenant(userId: string, tenantId: string): Promise<{ ten
 }
 
 export async function createTenant(userId: string, input: z.infer<typeof createTenantSchema>): Promise<TenantSummary> {
-  return withUser(userId, async (tx) => {
-    await enforceRateLimit(
-      tx,
-      `tenant-create:${userId}`,
-      RATE_LIMITS.tenantCreate,
-      'You are creating workspaces too quickly. Please try again later.',
-    );
+  // Committed separately so every attempt counts, even if the insert fails.
+  await consumeRateLimit({
+    userId,
+    key: `tenant-create:${userId}`,
+    rule: RATE_LIMITS.tenantCreate,
+    message: 'You are creating workspaces too quickly. Please try again later.',
+  });
 
+  return withUser(userId, async (tx) => {
     // The DB trigger forces quota_bytes to the configured 15 MB and created_by
     // to auth.uid(); passing the configured values keeps intent explicit.
     //
@@ -234,14 +235,15 @@ export async function updateTenant(
 // Invite codes
 // ---------------------------------------------------------------------------
 export async function joinTenant(userId: string, input: z.infer<typeof joinTenantSchema>): Promise<TenantSummary> {
-  return withUser(userId, async (tx) => {
-    await enforceRateLimit(
-      tx,
-      `invite-redeem:${userId}`,
-      RATE_LIMITS.inviteRedeem,
-      'Too many invite attempts. Please wait a minute and try again.',
-    );
+  // Brute-force protection: committed in its own transaction so invalid codes count.
+  await consumeRateLimit({
+    userId,
+    key: `invite-redeem:${userId}`,
+    rule: RATE_LIMITS.inviteRedeem,
+    message: 'Too many invite attempts. Please wait a minute and try again.',
+  });
 
+  return withUser(userId, async (tx) => {
     const canonical = normalizeInviteCode(input.code);
     if (canonical.length !== APP_CONFIG.inviteCodeLength) {
       throw apiErrors.badRequest('That invite code is not valid.', 'invalid_invite');
@@ -333,14 +335,15 @@ export async function createInvite(
   tenantId: string,
   input: z.infer<typeof createInviteSchema>,
 ): Promise<{ invite: InviteSummary; code: string }> {
+  await consumeRateLimit({
+    userId,
+    key: `invite-create:${userId}`,
+    rule: RATE_LIMITS.inviteCreate,
+    message: 'You are generating invite codes too quickly. Please try again later.',
+  });
+
   return withUser(userId, async (tx) => {
     await requireOwner(tx, tenantId, userId);
-    await enforceRateLimit(
-      tx,
-      `invite-create:${userId}`,
-      RATE_LIMITS.inviteCreate,
-      'You are generating invite codes too quickly. Please try again later.',
-    );
 
     const { code, hash } = generateInviteCode();
     const result = await tx.query<{
@@ -484,12 +487,8 @@ export async function removeMember(
       throw apiErrors.forbidden('Only workspace owners can remove other members.');
     }
 
-    // RLS also restricts this DELETE to members removing themselves or owners
-    // removing member rows.
-    await tx.query(`delete from public.tenant_members where tenant_id = $1 and user_id = $2 and role = 'member'`, [
-      tenantId,
-      targetUserId,
-    ]);
+    // Log first: when a member leaves on their own, the activity policy requires
+    // them to still be a member at the moment the log row is inserted.
     await logActivity(tx, {
       tenantId,
       userId,
@@ -500,6 +499,13 @@ export async function removeMember(
         left: targetUserId === userId,
       },
     });
+
+    // RLS also restricts this DELETE to members removing themselves or owners
+    // removing member rows.
+    await tx.query(`delete from public.tenant_members where tenant_id = $1 and user_id = $2 and role = 'member'`, [
+      tenantId,
+      targetUserId,
+    ]);
     return { removed: true, userId: targetUserId, left: targetUserId === userId };
   });
 }

@@ -296,9 +296,6 @@ as $$
 begin
   if tg_op = 'INSERT' then
     new.quota_bytes := 15728640; -- APP_CONFIG.tenantQuotaBytes
-    if public.app_uid() is not null then
-      new.created_by := public.app_uid();
-    end if;
     return new;
   end if;
 
