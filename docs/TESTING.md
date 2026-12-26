@@ -141,9 +141,25 @@ Notes:
 ✓ next build                       compiled successfully
 ```
 
-The API tests and UI tests were executed against the real production build with PostgreSQL 16 and the local Auth/Storage protocol emulator, because no Supabase/Vercel credentials are available in this environment. After deploying (see [DEPLOYMENT.md](DEPLOYMENT.md)), run the live acceptance checklist there — the automated suites here do not claim to have tested the cloud deployment.
+The API tests and UI tests were executed against the real production build with PostgreSQL 16 and the local Auth/Storage protocol emulator; the automated suites do not require cloud credentials. The cloud deployment was verified separately afterwards — see section 6.
 
-## 6. Adding your own tests
+## 6. Live deployment verification
+
+Performed on 26 Dec 2026 against **https://campusdrive2.vercel.app** — Vercel Hobby project `campusdrive2` (functions in `dub1`, linked to `xVanshx/campusdrive` `main`) and Supabase Free project `campusdrive` (`eu-west-1`, PostgreSQL 17 with RLS, Auth and private bucket `campusdrive`) — using a real Chromium browser and direct database inspection.
+
+- **Health:** `GET /health` → `{"roll_no":"2500320101290","problem":3,"commit":"<real Vercel SHA>","status":"ok","dependencies":{"database":"ok"}}`; `/pdf.worker.min.mjs` served (1,375,838 bytes).
+- **Owner journey (UI):** register (auto-confirmed session → `/onboarding`) → create workspace (`15 MB`) → upload 5 files: 4 multipart (`report.pdf` 3-page, `poster.png`, `team-photo.jpg`, `handbook.docx`) + a 4 MB PDF through the direct-to-storage flow (signed upload URL → PUT to Supabase Storage → finalize); usage `4.67 MB of 15 MB`.
+- **Previews:** PDF.js rendered page 1 of 3 on a canvas (940×1330) from a 60 s signed Supabase URL; next/prev walked pages 1→2→3→2 with correct disabled states; fit-page shrank the canvas to 333×472 and fit-width restored it; image zoom 100→150→100%; DOCX info view.
+- **Versioning:** second `report.pdf` upload → `v2 · 2 versions`; restore v1 → `v3 · 3 versions` with “Restored from v1”; the DB showed v3 referencing the same storage object as v1 (shared-object restore) and v2 a separate object.
+- **Share links:** create link (`https://campusdrive2.vercel.app/s/<43 chars>`, countdown 10:00) → anonymous `GET` returns `302` to a signed `…supabase.co/storage/v1/object/sign/…` URL → `200` with PDF bytes (`%PDF-`) → revoke in the UI → same URL returns `410` with “This link was revoked”. DB: `expires_at − created_at = 600 s`, `access_count = 1`, `token_hash = SHA-256(token)` (64 hex, no plaintext).
+- **Activity & analytics:** restore/share/share_revoked/download events present; Recharts charts render real snapshots; the `30 days` tab works.
+- **Invite & member:** owner generated a 3-use code; the DB stores only `SHA-256(canonical code)` (64 hex, no plaintext), `used_count = 1`; a second user registered, joined via onboarding and landed as **Member**.
+- **Roles (live):** the member's file menu has Preview / Version history / Share link but no Delete; `DELETE /api/files/<id>` as member → `403 forbidden`; the Members page hides invite controls. A tampered `?w=<other>` falls back to the member's own workspace.
+- **Cross-tenant isolation (live):** an outsider account created its own workspace, then probed 19 endpoints for another workspace (files list/detail/download/preview/versions, restore, share create, file delete, share-link delete, member removal, multipart upload, tenant get/patch/usage/activity/analytics/members/invites list+create) → **every one returned `404 not_found`** with no workspace or file names in the body; `/api/tenants` listed only their own workspace.
+- **Database / RLS (live):** 11 application tables with RLS enabled, 29 policies, 10 `SECURITY DEFINER` `app_*` functions (plus `app_uid`), 5 migrations recorded, private bucket `campusdrive` (15,728,640-byte limit, 4 MIME types). As `campusdrive_app` with a member's JWT claims, the member saw their workspace's 5 files and 1 tenant; `UPDATE` and `DELETE` on `activity_logs` affected **0 rows**; with no JWT claims every count was 0.
+- **Hygiene:** every test user, workspace, row and Storage object created by the smoke checks was removed (`auth.users`, `tenants`, `files`, `storage.objects` all back to 0; the 5 migrations and schema are retained).
+
+## 7. Adding your own tests
 
 - **Unit:** drop a `*.test.ts` file in `tests/unit/`; use `tests/support/fixtures.ts` (`makePdf`, `makePng`, `makeJpg`, `makeDocx`, `makeZip`, `makeFile(ext, exactSize, seed)`).
 - **DB:** use `tests/db/helpers.ts` (`resetDatabase`, `createUser`, `createTenant`, `seedFile`, `asUser`, `asRole`, `asAdmin`, `expectPgError`). Mark destructive tests in `tests/db/` only.

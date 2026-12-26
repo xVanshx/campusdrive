@@ -4,7 +4,7 @@ This guide walks you through the **only manual part** of the project: creating y
 
 > **Time:** about 15 minutes. **Cost:** ₹0 — no credit or debit card is required on Supabase Free, Vercel Hobby or GitHub Free.
 >
-> **What is already verified:** the complete application builds and passes 112 automated tests plus a restart-persistence check against a local PostgreSQL 16 database and a test-only Supabase protocol emulator. **What is not verified yet:** the steps below, because they need *your* Supabase and Vercel accounts. Follow this guide, then tick off section 6.
+> **What is already verified:** the complete application builds and passes 112 automated tests plus a restart-persistence check against a local PostgreSQL 16 database and a test-only Supabase protocol emulator. **Reference cloud deployment (26 Dec 2026):** **https://campusdrive2.vercel.app** — Vercel Hobby project `campusdrive2` (functions in `dub1`, linked to `xVanshx/campusdrive` `main`) and Supabase Free project `campusdrive` (`eu-west-1`, PostgreSQL 17); `/health` reports `status: "ok"`, `database: "ok"` and the real commit SHA, and the live browser smoke test + 19 cross-tenant API probes passed (see [`TESTING.md`](TESTING.md#live-deployment-verification)). Follow this guide to deploy your own copy.
 
 ---
 
@@ -24,7 +24,7 @@ This guide walks you through the **only manual part** of the project: creating y
 
 1. Go to <https://supabase.com/dashboard> → **New project**.
 2. Organisation: your personal one. **Name:** `campusdrive`. **Database password:** click *Generate a password* and **save it** (password manager / local notes).
-3. **Region:** choose **East US (North Virginia) `us-east-1`** if you will leave Vercel functions in their default `iad1` (Washington, D.C.) region — this keeps the serverless functions next to the database. Any region works; keep it the same as / close to your Vercel function region (Vercel → Project → Settings → Functions → Region).
+3. **Region:** choose **East US (North Virginia) `us-east-1`** if you will leave Vercel functions in their default `iad1` (Washington, D.C.). Any region works as long as you pick the matching Vercel function region (Vercel → Project → Settings → Functions → Region); the reference deployment pairs Supabase **`eu-west-1`** with Vercel **`dub1`** (Dublin).
 4. **Plan:** Free. Click **Create new project** and wait ~1–2 minutes for provisioning.
 
 ### 1.1 Copy the credentials
@@ -184,7 +184,7 @@ If the build fails, open the build log: the most common cause here is a missing 
 4. In Supabase → **Authentication → URL Configuration**:
    - **Site URL** = your Vercel URL,
    - **Redirect URLs** include `https://<your-vercel-project>.vercel.app/**`.
-5. **Function region** (optional): Vercel → Project → Settings → Functions → choose the region closest to your Supabase region (default `iad1` / US East goes well with `us-east-1`).
+5. **Function region** (optional but recommended): Vercel → Project → Settings → Functions → choose the region closest to your Supabase region. The reference deployment sets `serverlessFunctionRegion` to `dub1` for Supabase `eu-west-1`; a new deployment is needed after changing it.
 
 ---
 
@@ -251,7 +251,7 @@ rollback;
 | API returns `500` with log `permission denied for schema auth` | An older migration was applied; re-apply `0001`–`0004` from this repo (policies use `public.app_uid()` instead of calling `auth.uid()` directly). |
 | API returns `503 database_unavailable` or `DATABASE_URL is not configured` | `DATABASE_URL` missing in Vercel or wrong password/username. Use the **transaction pooler** URL (port 6543) with username `postgres.<project-ref>` and `?sslmode=require`; redeploy after editing env vars. |
 | Pooler error `Tenant or user not found` | Wrong pooler hostname/region or username format. Copy the string directly from **Project Settings → Database → Connection string → Connection pooling**. |
-| TLS error `self-signed certificate in certificate chain` | The app already sets `rejectUnauthorized: false` for remote `DATABASE_URL`; make sure you are using the code as shipped and that the URL contains `sslmode=require`. |
+| TLS error `self-signed certificate in certificate chain` | `pg` 8.16+ treats `sslmode=require` like `verify-full` unless `uselibpqcompat=true` is present. The current code ([`src/lib/db/connection-string.ts`](../src/lib/db/connection-string.ts) and [`scripts/migrate.mjs`](../scripts/migrate.mjs)) adds it automatically for `require`/`prefer`/`verify-ca`; make sure you deployed the latest `main`. If you are on an older copy, append `&uselibpqcompat=true` to `DATABASE_URL`. |
 | Email link opens `localhost` or fails with “redirect URL not allowed” | **Authentication → URL Configuration**: set Site URL to your Vercel URL and add `https://<app>/**` (and `http://localhost:3000/**` for local dev) to Redirect URLs. Set `NEXT_PUBLIC_APP_URL` to the Vercel URL and redeploy. |
 | No confirmation / reset email arrives | Built-in Supabase SMTP is rate-limited. Wait a few minutes, check spam, or temporarily turn **Confirm email** off for the demo. Password reset from the Settings page uses the same SMTP. |
 | `Upload rejected...` when uploading a 5–15 MB file although quota is free | Check the message numbers; total quota is 15 MB minus used. A single file can never exceed 15 MB. On Vercel, files above 3.5 MB use the direct-to-storage flow automatically — make sure `NEXT_PUBLIC_SUPABASE_URL` is set at build time and Storage is reachable from the browser. |
@@ -283,6 +283,7 @@ rollback;
 | TypeScript strict check, production `next build` | ✅ verified locally |
 | 30 unit + 22 PostgreSQL/RLS + 52 API/security + 8 Playwright tests | ✅ passed locally (real PostgreSQL 16 + protocol emulator of Supabase Auth/Storage) |
 | Restart persistence check (`npm run verify:persistence`) | ✅ passed locally |
-| Real Supabase project (database, auth, storage bucket) | ⏳ **you must do** (sections 1–3) |
-| Live Vercel deployment + domain env + `/health` with real commit | ⏳ **you must do** (sections 4–5) |
-| Live acceptance checklist | ⏳ run after deploy (section 6) |
+| Real Supabase project (database, auth, storage bucket) | ✅ live reference deployment — project `campusdrive`, `eu-west-1`, PostgreSQL 17, 5 migrations, 11 RLS tables, private bucket |
+| Live Vercel deployment + domain env + `/health` with real commit | ✅ **https://campusdrive2.vercel.app** · **https://campusdrive2.vercel.app/health** (`status: "ok"`, `database: "ok"`, roll number `2500320101290`, problem `3`, real commit SHA) |
+| Live acceptance checklist + isolation | ✅ browser smoke test passed (uploads incl. 4 MB direct, PDF.js preview, versioning/restore, share → 410, activity, analytics, invite/join, member restrictions) and 19 cross-tenant API probes returned `404`; test data removed — details in [`TESTING.md`](TESTING.md#live-deployment-verification) |
+| Deploying **your own** copy | Follow sections 1–6 above (~15 minutes, free tiers only) |

@@ -79,10 +79,10 @@ The UI never renders controls a role cannot use, **and** every API handler and P
 
 ### Honest project status
 
-- ✅ The full application is implemented and verified **locally against real PostgreSQL 16** plus a protocol-level Supabase emulator (Auth + Storage REST) — the exact production build is exercised end-to-end.
+- ✅ The full application is implemented and verified against real PostgreSQL (PostgreSQL 16 locally, Supabase PostgreSQL 17 in production) and a protocol-level Supabase Auth/Storage emulator — the exact production build is exercised end-to-end.
 - ✅ Automated tests pass: **30 unit tests, 22 database/RLS tests, 52 API/security tests, 8 Playwright browser tests**, plus a **server-restart persistence check** (details in [`docs/TESTING.md`](docs/TESTING.md)).
-- ⚠️ **Live deployment on Vercel + Supabase has not been performed from this environment** because no Supabase or Vercel account credentials exist here. Nothing in this repository pretends otherwise: `/health` returns `"commit": "unknown"` until it runs on Vercel with a real `VERCEL_GIT_COMMIT_SHA`, and the roll number is pre-configured to `2500320101290` (overridable with the `ROLL_NO` environment variable).
-- 👉 Follow [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (about 15 minutes) to create the free Supabase project, run the migrations, set the environment variables and deploy on Vercel Hobby. After deploying, update the links in [section 7](#7-important-links).
+- ✅ **Live on Vercel Hobby + Supabase Free:** **https://campusdrive2.vercel.app** · **https://campusdrive2.vercel.app/health** — Vercel project `campusdrive2` (linked to this repository's `main`, functions in `dub1`) and Supabase project `campusdrive` (`eu-west-1`, PostgreSQL 17, Auth, private bucket). `/health` reports `roll_no: "2500320101290"`, `problem: 3`, the real Vercel commit SHA, `status: "ok"` and `database: "ok"`. A live browser smoke test on the deployed build verified sign-up, workspace creation, multipart + 4 MB direct-to-storage uploads, PDF.js preview from signed Storage URLs, versioning/restore, share-link creation and revocation (`410`), activity, analytics, invite/join, role restrictions and **19 cross-tenant API probes returning `404`** with no data leakage; all test data was removed afterwards ([live verification details](docs/TESTING.md#live-deployment-verification)).
+- 🔁 To deploy your own copy on free tiers, follow [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (about 15 minutes).
 
 ---
 
@@ -323,6 +323,8 @@ CampusDrive uses **only free tiers** and never asks for a card.
 - Download traffic goes browser ↔ Supabase Storage directly; signed URLs keep the free egress budget for actual file bytes. A 15 MB workspace fully downloaded 300 times would reach 5 GB; for typical club documents (a few hundred KB) this is thousands of downloads per month.
 - Only **one** Supabase project and **one** Vercel project are required.
 
+**Live deployment:** the production instance at **https://campusdrive2.vercel.app** runs on **Vercel Hobby** (project `campusdrive2`, function region `dub1`), a **Supabase Free** project (region `eu-west-1`, PostgreSQL 17, Auth and a private Storage bucket) and a public **GitHub Free** repository. No paid plan, add-on or card is used.
+
 **How to verify zero cost yourself:** create the Supabase project on the Free plan (no card required), import the repository in Vercel choosing the **Hobby** plan (no card required), and use the public GitHub repository. Every service’s dashboard shows the plan as Hobby/Free, and no billing profile is needed. Provider limits and quotas can change; check the current pricing pages before relying on a specific number.
 
 ---
@@ -407,6 +409,8 @@ Requirements: Node.js ≥ 20.9 (tested on Node 26), npm, and PostgreSQL 16 binar
 
 `VERCEL_GIT_COMMIT_SHA` is injected automatically by Vercel and reported as `commit` by `/health`. `.env.local` is git-ignored; `.env.example` lists every variable with placeholders only.
 
+`DATABASE_URL` should be the **transaction pooler** URI (port 6543) ending in `?sslmode=require`. Since `pg` 8.16 treats `sslmode=require` like `verify-full`, [`src/lib/db/connection-string.ts`](src/lib/db/connection-string.ts) (and [`scripts/migrate.mjs`](scripts/migrate.mjs)) add `uselibpqcompat=true` for `require`/`prefer`/`verify-ca` so Supabase's pooler certificate is accepted as documented; `disable` and `verify-full` are left untouched.
+
 ### 6.3 REST API reference
 
 **Envelope:** success → `{ "data": … }`; error → `{ "error": { "code", "message", "details"? } }`.
@@ -478,7 +482,9 @@ The API and UI suites run the real production bundle against real PostgreSQL and
 
 ### 6.5 Deployment
 
-The complete step-by-step guide — Supabase project, migrations, storage bucket, auth URLs, Vercel import, environment variables, `ROLL_NO`, verification checklist and troubleshooting — is in **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**.
+The live deployment is **https://campusdrive2.vercel.app** (`/health` → `status: "ok"`, `database: "ok"`). Every push to `main` on `xVanshx/campusdrive` deploys to production automatically; the Vercel project's function region (`dub1`) is co-located with the Supabase project (`eu-west-1`).
+
+The complete step-by-step guide for deploying your own copy — Supabase project, migrations, storage bucket, auth URLs, Vercel import, environment variables, `ROLL_NO`, verification checklist and troubleshooting — is in **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**.
 
 ---
 
@@ -495,12 +501,12 @@ The complete step-by-step guide — Supabase project, migrations, storage bucket
 | Product screenshots | [`docs/screenshots/`](docs/screenshots) |
 | Application config (fixed parameters) | [`src/config/app-config.ts`](src/config/app-config.ts) |
 | Database migrations | [`supabase/migrations/`](supabase/migrations) |
-| **Live application** | `https://YOUR-PROJECT.vercel.app` — *add your Vercel URL after deploying (see docs/DEPLOYMENT.md)* |
-| **Health endpoint** | `https://YOUR-PROJECT.vercel.app/health` — *returns your `ROLL_NO`, problem `3` and the live Vercel commit SHA* |
+| **Live application** | **https://campusdrive2.vercel.app** |
+| **Health endpoint** | **https://campusdrive2.vercel.app/health** — returns roll number `2500320101290`, problem `3`, the live Vercel commit SHA, `status: "ok"` and `database: "ok"` |
 | Supabase dashboard | https://supabase.com/dashboard |
 | Vercel dashboard | https://vercel.com/dashboard |
 
-> The live URLs are placeholders because the deployment accounts belong to the student and were not available in the build environment. Do not present them as working until the steps in `docs/DEPLOYMENT.md` are completed and `/health` shows a real commit hash.
+> Live deployment verified on 26 December 2026: `/health` reports `status: "ok"` and `database: "ok"`, and the live browser smoke test + cross-tenant isolation probes passed (see [docs/TESTING.md](docs/TESTING.md#live-deployment-verification)).
 
 ---
 
@@ -508,7 +514,7 @@ The complete step-by-step guide — Supabase project, migrations, storage bucket
 
 I declare that this project was built for **ABES Engineering College, Cloud Hackathon 2026 — Problem Statement 3 (CampusDrive)**, and that:
 
-1. **Originality:** the application design, database schema, RLS policies, API, interface and tests were created for this hackathon. Open-source libraries are used under their respective licences (Next.js, React, Supabase SDKs, Tailwind CSS, Recharts, Lucide, React Hook Form, Zod, Radix UI, Sonner, next-themes, pg, Vitest, Playwright).
+1. **Originality:** the application design, database schema, RLS policies, API, interface and tests were created for this hackathon. Open-source libraries are used under their respective licences (Next.js, React, Supabase SDKs, Tailwind CSS, Recharts, Lucide, React Hook Form, Zod, Radix UI, Sonner, next-themes, pg, PDF.js (`pdfjs-dist`), Vitest, Playwright).
 2. **Use of AI tools (required disclosure):** AI coding assistants were used to accelerate scaffolding, implementation review, test authoring and documentation. Every part of the implementation has been reviewed and is understood by the author, who can explain the architecture, tenant isolation model, quota/deduplication logic, share-link flow and security controls.
 3. **No fabricated results:** there are no fake APIs, no mock data in the application, no invented benchmarks, and no claims of a successful cloud deployment in this repository. Test results quoted in this README come from the automated suites in this repository; the live deployment status is stated honestly in section 1 and must be completed by the student as described in `docs/DEPLOYMENT.md`.
 4. **Secrets:** no service-role keys, database passwords, API tokens or other credentials are committed to this repository. Environment variables are supplied at runtime (`.env.example` contains placeholders only).
