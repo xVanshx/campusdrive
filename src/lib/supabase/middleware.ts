@@ -5,6 +5,29 @@ const PROTECTED_PREFIXES = ['/app', '/onboarding'];
 const AUTH_PAGES = ['/login', '/register', '/forgot-password'];
 
 /**
+ * Origin of the incoming request as seen by the browser. `request.nextUrl` is
+ * built from the server's configured hostname (often `localhost`), so redirects
+ * use the Host / forwarded headers instead to stay on the exact origin that
+ * holds the session cookies.
+ */
+function requestOrigin(request: NextRequest): string {
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const host = forwardedHost || request.headers.get('host')?.split(',')[0]?.trim();
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const protocol = forwardedProto || (request.headers.get('host')?.startsWith('localhost') ? 'http' : 'https');
+  if (host) return `${protocol}://${host}`;
+  const referer = request.headers.get('referer');
+  if (referer) {
+    try {
+      return new URL(referer).origin;
+    } catch {
+      // fall through
+    }
+  }
+  return request.nextUrl.origin;
+}
+
+/**
  * Refresh the Supabase session for every matched request and guard app routes.
  *
  * The middleware is the first line of defense for *pages*; API route handlers
@@ -50,9 +73,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const isAuthPage = AUTH_PAGES.includes(pathname);
 
   if (!user && isProtected) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = '/login';
-    redirectUrl.search = '';
+    const redirectUrl = new URL('/login', requestOrigin(request));
     const nextTarget = pathname + search;
     if (nextTarget && nextTarget !== '/app' && !nextTarget.startsWith('/app?')) {
       redirectUrl.searchParams.set('next', nextTarget);
@@ -63,9 +84,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   }
 
   if (user && isAuthPage) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = '/app';
-    redirectUrl.search = '';
+    const redirectUrl = new URL('/app', requestOrigin(request));
     const redirectResponse = NextResponse.redirect(redirectUrl);
     supabaseResponse.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
     return redirectResponse;
