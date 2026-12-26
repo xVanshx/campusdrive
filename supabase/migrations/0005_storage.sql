@@ -1,0 +1,38 @@
+-- CampusDrive — 0005 private storage bucket
+-- Creates (or tightens) the private Supabase Storage bucket used for all files.
+-- Safe on plain PostgreSQL: the block is skipped when the `storage` schema does
+-- not exist. Only the server (service-role key) reads and writes objects; no
+-- storage.objects policies are added, so anon/authenticated cannot list or read
+-- anything in this bucket.
+
+do $$
+begin
+  if exists (select 1 from information_schema.schemata where schema_name = 'storage') then
+    begin
+      insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+      values (
+        'campusdrive',
+        'campusdrive',
+        false,
+        15728640,
+        array[
+          'application/pdf',
+          'image/png',
+          'image/jpeg',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ]
+      )
+      on conflict (id) do update
+        set public = false,
+            file_size_limit = excluded.file_size_limit,
+            allowed_mime_types = excluded.allowed_mime_types;
+    exception when undefined_column then
+      -- Older storage schemas may not have the limit columns; a private bucket
+      -- with a minimal definition is still correct (the app enforces limits).
+      insert into storage.buckets (id, name, public)
+      values ('campusdrive', 'campusdrive', false)
+      on conflict (id) do update set public = false;
+    end;
+  end if;
+end
+$$;
