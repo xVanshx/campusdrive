@@ -81,7 +81,7 @@ The UI never renders controls a role cannot use, **and** every API handler and P
 
 - ✅ The full application is implemented and verified against real PostgreSQL (PostgreSQL 16 locally, Supabase PostgreSQL 17 in production) and a protocol-level Supabase Auth/Storage emulator — the exact production build is exercised end-to-end.
 - ✅ Automated tests pass: **30 unit tests, 22 database/RLS tests, 52 API/security tests, 8 Playwright browser tests**, plus a **server-restart persistence check** (details in [`docs/TESTING.md`](docs/TESTING.md)).
-- ✅ **Live on Vercel Hobby + Supabase Free:** **https://campusdrive2.vercel.app** · **https://campusdrive2.vercel.app/health** — Vercel project `campusdrive2` (linked to this repository's `main`, functions in `dub1`) and Supabase project `campusdrive` (`eu-west-1`, PostgreSQL 17, Auth, private bucket). `/health` reports `roll_no: "2500320101290"`, `problem: 3`, the real Vercel commit SHA, `status: "ok"` and `database: "ok"`. A live browser smoke test on the deployed build verified sign-up, workspace creation, multipart + 4 MB direct-to-storage uploads, PDF.js preview from signed Storage URLs, versioning/restore, share-link creation and revocation (`410`), activity, analytics, invite/join, role restrictions and **19 cross-tenant API probes returning `404`** with no data leakage; all test data was removed afterwards ([live verification details](docs/TESTING.md#live-deployment-verification)).
+- ✅ **Live on Vercel Hobby + Supabase Free:** **https://campusdrive2.vercel.app** · **https://campusdrive2.vercel.app/health** — Vercel project `campusdrive2` (linked to this repository's `main`, functions in `dub1`) and Supabase project `campusdrive` (`eu-west-1`, PostgreSQL 17, Auth, private bucket). `/health` reports `roll_no: "2500320101290"`, `problem: 3`, the real Vercel commit SHA, `status: "ok"` and `database: "ok"`. A live browser smoke test on the deployed build verified sign-up, workspace creation, multipart + 4 MB direct-to-storage uploads, PDF.js preview from signed Storage URLs, versioning/restore, share-link creation and revocation (`410`), activity, analytics, invite/join, role restrictions and **19 cross-tenant API probes returning `404`** with no data leakage; all test data was removed afterwards ([live verification details](docs/TESTING.md#6-live-deployment-verification)).
 - 🔁 To deploy your own copy on free tiers, follow [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (about 15 minutes).
 
 ---
@@ -506,7 +506,7 @@ The complete step-by-step guide for deploying your own copy — Supabase project
 | Supabase dashboard | https://supabase.com/dashboard |
 | Vercel dashboard | https://vercel.com/dashboard |
 
-> Live deployment verified on 26 December 2026: `/health` reports `status: "ok"` and `database: "ok"`, and the live browser smoke test + cross-tenant isolation probes passed (see [docs/TESTING.md](docs/TESTING.md#live-deployment-verification)).
+> Live deployment verified on 26 December 2026: `/health` reports `status: "ok"` and `database: "ok"`, and the live browser smoke test + cross-tenant isolation probes passed (see [docs/TESTING.md](docs/TESTING.md#6-live-deployment-verification)).
 
 ---
 

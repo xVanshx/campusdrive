@@ -4,7 +4,7 @@ This guide walks you through the **only manual part** of the project: creating y
 
 > **Time:** about 15 minutes. **Cost:** ₹0 — no credit or debit card is required on Supabase Free, Vercel Hobby or GitHub Free.
 >
-> **What is already verified:** the complete application builds and passes 112 automated tests plus a restart-persistence check against a local PostgreSQL 16 database and a test-only Supabase protocol emulator. **Reference cloud deployment (26 Dec 2026):** **https://campusdrive2.vercel.app** — Vercel Hobby project `campusdrive2` (functions in `dub1`, linked to `xVanshx/campusdrive` `main`) and Supabase Free project `campusdrive` (`eu-west-1`, PostgreSQL 17); `/health` reports `status: "ok"`, `database: "ok"` and the real commit SHA, and the live browser smoke test + 19 cross-tenant API probes passed (see [`TESTING.md`](TESTING.md#live-deployment-verification)). Follow this guide to deploy your own copy.
+> **What is already verified:** the complete application builds and passes 112 automated tests plus a restart-persistence check against a local PostgreSQL 16 database and a test-only Supabase protocol emulator. **Reference cloud deployment (26 Dec 2026):** **https://campusdrive2.vercel.app** — Vercel Hobby project `campusdrive2` (functions in `dub1`, linked to `xVanshx/campusdrive` `main`) and Supabase Free project `campusdrive` (`eu-west-1`, PostgreSQL 17); `/health` reports `status: "ok"`, `database: "ok"` and the real commit SHA, and the live browser smoke test + 19 cross-tenant API probes passed (see [`TESTING.md`](TESTING.md#6-live-deployment-verification)). Follow this guide to deploy your own copy.
 
 ---
 
@@ -285,5 +285,5 @@ rollback;
 | Restart persistence check (`npm run verify:persistence`) | ✅ passed locally |
 | Real Supabase project (database, auth, storage bucket) | ✅ live reference deployment — project `campusdrive`, `eu-west-1`, PostgreSQL 17, 5 migrations, 11 RLS tables, private bucket |
 | Live Vercel deployment + domain env + `/health` with real commit | ✅ **https://campusdrive2.vercel.app** · **https://campusdrive2.vercel.app/health** (`status: "ok"`, `database: "ok"`, roll number `2500320101290`, problem `3`, real commit SHA) |
-| Live acceptance checklist + isolation | ✅ browser smoke test passed (uploads incl. 4 MB direct, PDF.js preview, versioning/restore, share → 410, activity, analytics, invite/join, member restrictions) and 19 cross-tenant API probes returned `404`; test data removed — details in [`TESTING.md`](TESTING.md#live-deployment-verification) |
+| Live acceptance checklist + isolation | ✅ browser smoke test passed (uploads incl. 4 MB direct, PDF.js preview, versioning/restore, share → 410, activity, analytics, invite/join, member restrictions) and 19 cross-tenant API probes returned `404`; test data removed — details in [`TESTING.md`](TESTING.md#6-live-deployment-verification) |
 | Deploying **your own** copy | Follow sections 1–6 above (~15 minutes, free tiers only) |
