@@ -10,6 +10,12 @@ export const APP_CONFIG = {
   tagline: 'One cloud. Every club. Private spaces.',
   problemStatement: 3,
 
+  /**
+   * Student roll number reported by GET /health. `ROLL_NO` in the environment
+   * overrides this value (set it explicitly in Vercel as well).
+   */
+  rollNumber: '2500320101290',
+
   /** Every tenant gets exactly 15 MB of usable storage. */
   tenantQuotaBytes: 15 * 1024 * 1024,
 

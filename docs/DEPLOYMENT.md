@@ -16,7 +16,7 @@ This guide walks you through the **only manual part** of the project: creating y
 | Supabase account | Sign in at <https://supabase.com> → **New project** → **Free** plan. No card. |
 | Vercel account | Sign in at <https://vercel.com> with GitHub → **Hobby** plan. No card. |
 | Node.js ≥ 20.9 + npm | Only needed locally to run migrations/tests (optional if you paste SQL in the dashboard). |
-| Your **roll number** | e.g. `1290` or `22BCE1234` — set as `ROLL_NO`. `/health` returns it. |
+| Your **roll number** | `2500320101290` — already pre-filled in `.env.example` and `src/config/app-config.ts`. Set the same value as `ROLL_NO` in Vercel; `/health` returns it. |
 
 ---
 
@@ -68,7 +68,7 @@ npm install
 cp .env.example .env.local       # .env.local is git-ignored
 ```
 
-Edit `.env.local` and fill at least `DATABASE_URL`, `DIRECT_URL` and `ROLL_NO` (the public URL/keys can be added now too — see [`.env.example`](../.env.example)).
+Edit `.env.local` and fill at least `DATABASE_URL` and `DIRECT_URL` (`ROLL_NO=2500320101290` is already pre-filled; the public URL/keys can be added now too — see [`.env.example`](../.env.example)).
 
 ```bash
 npm run db:migrate
@@ -162,7 +162,7 @@ Open **Environment Variables** and add the following for **Production** (add the
 | `DATABASE_URL` | pooler URI, port `6543`, `sslmode=require` | **Sensitive** |
 | `DIRECT_URL` | session/direct URI, port `5432` (optional) | **Sensitive**; only for migrations |
 | `SUPABASE_STORAGE_BUCKET` | `campusdrive` | optional |
-| `ROLL_NO` | your roll number | required for `/health` |
+| `ROLL_NO` | `2500320101290` (pre-filled) | roll number returned by `/health`; if omitted, the value configured in `app-config.ts` (`2500320101290`) is used |
 | `NEXT_PUBLIC_APP_URL` | `https://<your-vercel-project>.vercel.app` | optional; set after deploy (step 4.4) |
 
 > `NEXT_PUBLIC_*` values are inlined at **build time**. If you change them in Vercel, trigger a **new deployment**.
@@ -179,7 +179,7 @@ If the build fails, open the build log: the most common cause here is a missing 
 1. Copy your production URL, e.g. `https://campusdrive-xxxx.vercel.app`.
 2. In Vercel → Project → **Settings → Environment Variables**:
    - set `NEXT_PUBLIC_APP_URL` to that URL,
-   - confirm `ROLL_NO` is set.
+   - confirm `ROLL_NO` is `2500320101290` (or omit it to use the configured default).
 3. **Redeploy** so the new build picks up `NEXT_PUBLIC_APP_URL` (Deployments → ⋯ → Redeploy, or push an empty commit).
 4. In Supabase → **Authentication → URL Configuration**:
    - **Site URL** = your Vercel URL,
@@ -198,7 +198,7 @@ Expected JSON (fields may appear in any order):
 
 ```json
 {
-  "roll_no": "YOUR_ROLL_NUMBER_AS_SET",
+  "roll_no": "2500320101290",
   "problem": 3,
   "commit": "a1b2c3d…real gsha from Vercel…",
   "status": "ok",
@@ -208,7 +208,7 @@ Expected JSON (fields may appear in any order):
 }
 ```
 
-- `roll_no` comes from the `ROLL_NO` env var (defaults to `YOUR_ROLL_NUMBER` if missing — fix the env var!).
+- `roll_no` comes from the `ROLL_NO` env var, or from the configured default `2500320101290` when the variable is not set.
 - `commit` comes from `VERCEL_GIT_COMMIT_SHA` (real commit of the deployment) — never hard-coded.
 - `dependencies.database` is `"ok"` when the API can reach PostgreSQL through `DATABASE_URL`; `"status": "degraded"` indicates a database connectivity problem (check the pooler URL/password).
 
@@ -258,7 +258,7 @@ rollback;
 | Browser console CORS error when uploading directly to Storage | Ensure `NEXT_PUBLIC_SUPABASE_URL` is the exact project URL (`https://<ref>.supabase.co`) and that the `campusdrive` bucket exists. Supabase Storage allows browser uploads to signed URLs by default. |
 | Share link redirects to `http://localhost:3100` or the wrong host | Set `NEXT_PUBLIC_APP_URL` to your production URL and redeploy (share URLs are built from it). |
 | `/health` shows `"commit": "unknown"` | You are not on a Vercel Git deployment (or built locally). On Vercel the system env `VERCEL_GIT_COMMIT_SHA` is provided automatically. |
-| `/health` shows `roll_no: "YOUR_ROLL_NUMBER"` | Set the `ROLL_NO` environment variable in Vercel and redeploy. |
+| `/health` shows an unexpected `roll_no` | If `ROLL_NO` is set to another value, change it in Vercel to `2500320101290` and redeploy; removing `ROLL_NO` falls back to the configured `2500320101290`. |
 | `401` immediately after sign-in | Confirm the Supabase URL/anon key in Vercel match the project; clear cookies for the site and try again. Check `NEXT_PUBLIC_*` values were present at build time (change → redeploy). |
 | Bucket `campusdrive` missing | Create it manually as described in section 2.1 (Private, no policies) or run `0005_storage.sql` again in the SQL Editor. |
 | Signup fails with “Database error saving new user” | The `on_auth_user_created` trigger from `0001_schema.sql` was not created (migration partially applied). Check Table Editor → `profiles` exists and the trigger exists on `auth.users`. |

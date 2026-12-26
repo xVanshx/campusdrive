@@ -12,7 +12,7 @@ A production-grade, multi-tenant SaaS cloud file vault for **ABES Engineering Co
 | --- | --- | --- |
 | ![Overview](docs/screenshots/overview.png) | ![Files](docs/screenshots/files-grid.png) | ![Analytics](docs/screenshots/analytics.png) |
 
-> **Author:** Vansh Saxena (`xVanshx`) · **Repository:** https://github.com/xVanshx/campusdrive
+> **Author:** Vansh Saxena (`xVanshx`) · **Roll number:** 2500320101290 · **Repository:** https://github.com/xVanshx/campusdrive
 
 ---
 
@@ -75,7 +75,7 @@ The UI never renders controls a role cannot use, **and** every API handler and P
 
 - ✅ The full application is implemented and verified **locally against real PostgreSQL 16** plus a protocol-level Supabase emulator (Auth + Storage REST) — the exact production build is exercised end-to-end.
 - ✅ Automated tests pass: **30 unit tests, 22 database/RLS tests, 52 API/security tests, 8 Playwright browser tests**, plus a **server-restart persistence check** (details in [`docs/TESTING.md`](docs/TESTING.md)).
-- ⚠️ **Live deployment on Vercel + Supabase has not been performed from this environment** because no Supabase or Vercel account credentials exist here. Nothing in this repository pretends otherwise: `/health` returns `"commit": "unknown"` until it runs on Vercel with a real `VERCEL_GIT_COMMIT_SHA`, and the roll number comes from the `ROLL_NO` environment variable.
+- ⚠️ **Live deployment on Vercel + Supabase has not been performed from this environment** because no Supabase or Vercel account credentials exist here. Nothing in this repository pretends otherwise: `/health` returns `"commit": "unknown"` until it runs on Vercel with a real `VERCEL_GIT_COMMIT_SHA`, and the roll number is pre-configured to `2500320101290` (overridable with the `ROLL_NO` environment variable).
 - 👉 Follow [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (about 15 minutes) to create the free Supabase project, run the migrations, set the environment variables and deploy on Vercel Hobby. After deploying, update the links in [section 7](#7-important-links).
 
 ---
@@ -95,7 +95,7 @@ All hackathon-specific values live in one file — [`src/config/app-config.ts`](
 | Deduplication | SHA-256 per tenant, reference counted | `storage_objects` unique `(tenant_id, sha256)` + `file_versions` triggers maintaining `ref_count` |
 | Share token | 32 random bytes (`base64url`, 256 bits); only SHA-256 hash stored | `generateShareToken()` / `hashShareToken()`, `share_links.token_hash` |
 | Invite code | 16 chars × 32-symbol alphabet (80 bits), `XXXX-XXXX-XXXX-XXXX`; only SHA-256 hash stored | `generateInviteCode()`, `app_redeem_invite()` |
-| Roll number | `ROLL_NO` environment variable | `GET /health` — never hard-coded in source |
+| Roll number | `2500320101290` (in `app-config.ts`; `ROLL_NO` env overrides) | `GET /health` |
 | Commit hash | `VERCEL_GIT_COMMIT_SHA` (or `GIT_COMMIT_SHA`) | `GET /health` — never a fake value |
 
 **These defaults are never silently changed.** If you genuinely need different limits, change `APP_CONFIG` *and* the matching SQL constraint/policy (they are commented with the parameter name), then re-run the test suites — several tests assert the exact numbers above.
@@ -361,7 +361,7 @@ Stateless functions scale horizontally; PostgreSQL’s pooler multiplexes connec
 git clone https://github.com/xVanshx/campusdrive.git
 cd campusdrive
 npm install
-cp .env.example .env.local        # fill in your Supabase keys + ROLL_NO (see docs/DEPLOYMENT.md)
+cp .env.example .env.local        # fill in your Supabase keys (ROLL_NO is pre-filled: 2500320101290)
 npm run db:migrate                # applies supabase/migrations/*.sql via DIRECT_URL / DATABASE_URL
 npm run dev                       # http://localhost:3000
 ```
@@ -394,7 +394,7 @@ Requirements: Node.js ≥ 20.9 (tested on Node 26), npm, and PostgreSQL 16 binar
 | `DATABASE_URL` | ✅ | no | Supabase Postgres **transaction pooler** URI (port 6543, `sslmode=require`) |
 | `DIRECT_URL` | optional | no | Direct/session URI (port 5432) for `npm run db:migrate`; falls back to `DATABASE_URL` |
 | `SUPABASE_STORAGE_BUCKET` | optional | no | Defaults to `campusdrive` |
-| `ROLL_NO` | ✅ for `/health` | no | Your roll number returned by `GET /health` (never hard-coded) |
+| `ROLL_NO` | recommended | no | Roll number returned by `GET /health`; defaults to the configured `2500320101290` |
 | `NEXT_PUBLIC_APP_URL` | optional | yes | Public origin used when building share URLs (falls back to request origin) |
 | `DATABASE_POOL_MAX` | optional | no | pg pool size per function instance (default 3) |
 
@@ -506,4 +506,4 @@ I declare that this project was built for **ABES Engineering College, Cloud Hack
 4. **Secrets:** no service-role keys, database passwords, API tokens or other credentials are committed to this repository. Environment variables are supplied at runtime (`.env.example` contains placeholders only).
 5. **Zero cost:** only free tiers are required (Vercel Hobby, Supabase Free, GitHub). No paid services are used and no payment details are requested.
 
-**Author:** Vansh Saxena · **Roll number:** configured via `ROLL_NO` (see `.env.example`) · **Institution:** ABES Engineering College · **Event:** Cloud Hackathon 2026 · **Problem Statement:** 3
+**Author:** Vansh Saxena · **Roll number:** 2500320101290 · **Institution:** ABES Engineering College · **Event:** Cloud Hackathon 2026 · **Problem Statement:** 3

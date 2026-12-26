@@ -29,6 +29,7 @@ describe('file signature detection', () => {
     expect(APP_CONFIG.shareLinkTtlSeconds).toBe(600);
     expect(APP_CONFIG.maxRetainedVersions).toBe(3);
     expect(APP_CONFIG.problemStatement).toBe(3);
+    expect(APP_CONFIG.rollNumber).toBe('2500320101290');
   });
 
   it('rejects plain text, executables, HTML and empty buffers', () => {

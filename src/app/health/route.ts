@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 /**
  * GET /health — public, unauthenticated liveness endpoint.
  *
- * roll_no : ROLL_NO environment variable (never hard-coded in the repo)
+ * roll_no : `ROLL_NO` environment variable, falling back to the roll number
+ *           configured in app-config.ts (2500320101290)
  * problem : 3 (ABES Cloud Hackathon 2026, Problem Statement 3)
  * commit  : the real deployed Git commit SHA from Vercel's environment
  *           (VERCEL_GIT_COMMIT_SHA), never a made-up value. "unknown" is
@@ -29,7 +30,7 @@ export async function GET() {
 
   return NextResponse.json(
     {
-      roll_no: process.env.ROLL_NO || 'YOUR_ROLL_NUMBER',
+      roll_no: process.env.ROLL_NO || APP_CONFIG.rollNumber,
       problem: APP_CONFIG.problemStatement,
       commit: resolveCommit(),
       status: databaseOk ? 'ok' : 'degraded',
