@@ -30,7 +30,7 @@ test.describe('owner journey through the file manager', () => {
     await page.click('[data-testid="empty-upload"]');
     await expect(page.locator('[data-testid="upload-input"]')).toBeAttached();
     await page.setInputFiles('[data-testid="upload-input"]', [
-      filePayload('pdf', 'report.pdf', 42 * 1024, 'weekly report'),
+      filePayload('pdf', 'report.pdf', 42 * 1024, 'Robotics Club Weekly Report', 3),
       filePayload('png', 'poster.png', 28_000, 'poster'),
       filePayload('jpg', 'photo.jpg', 36_000, 'photo'),
       filePayload('docx', 'handbook.docx', 64_000, 'handbook'),
@@ -72,9 +72,30 @@ test.describe('owner journey through the file manager', () => {
     await page.locator('button[aria-label="Preview report.pdf"]').first().click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('heading', { name: 'report.pdf' })).toBeVisible();
-    await expect(page.locator('[data-testid="pdf-preview-frame"]')).toBeVisible();
-    await expect(page.locator('[data-testid="pdf-preview-frame"]')).toHaveAttribute('src', /\/storage\/v1\/object\/sign\//);
-    await expect(dialog.getByRole('link', { name: 'Open PDF in a new tab' }).first()).toBeVisible();
+    await expect(page.locator('[data-testid="pdf-viewer"]')).toBeVisible();
+    await expect(page.locator('[data-testid="pdf-page-indicator"]')).toHaveText('Page 1 of 3');
+    await expect(page.locator('[data-testid="pdf-prev"]')).toBeDisabled();
+    // The PDF.js canvas renders the page from the short-lived signed Storage URL.
+    const firstPage = await page.locator('[data-testid="pdf-canvas"]').boundingBox();
+    expect(firstPage?.width ?? 0).toBeGreaterThan(300);
+    expect(firstPage?.height ?? 0).toBeGreaterThan(300);
+    // Page navigation works.
+    await page.click('[data-testid="pdf-next"]');
+    await expect(page.locator('[data-testid="pdf-page-indicator"]')).toHaveText('Page 2 of 3');
+    await expect(page.locator('[data-testid="pdf-prev"]')).toBeEnabled();
+    await page.click('[data-testid="pdf-next"]');
+    await expect(page.locator('[data-testid="pdf-page-indicator"]')).toHaveText('Page 3 of 3');
+    await expect(page.locator('[data-testid="pdf-next"]')).toBeDisabled();
+    await page.click('[data-testid="pdf-prev"]');
+    await expect(page.locator('[data-testid="pdf-page-indicator"]')).toHaveText('Page 2 of 3');
+    // Fit page shrinks the canvas to the viewer height; fit width restores it.
+    await page.click('[data-testid="pdf-fit-page"]');
+    await expect(page.locator('[data-testid="pdf-fit-page"]')).toHaveAttribute('aria-pressed', 'true');
+    const fitPageBox = await page.locator('[data-testid="pdf-canvas"]').boundingBox();
+    expect(fitPageBox?.height ?? 0).toBeLessThan(firstPage?.height ?? 0);
+    await page.click('[data-testid="pdf-fit-width"]');
+    await expect(page.locator('[data-testid="pdf-fit-width"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialog.getByRole('link', { name: 'Open PDF in a new tab' }).first()).toHaveAttribute('href', /\/storage\/v1\/object\/sign\//);
     await expect(page.locator('[data-testid="preview-download"]')).toBeEnabled();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();

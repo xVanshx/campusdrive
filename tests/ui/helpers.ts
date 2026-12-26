@@ -108,8 +108,8 @@ export async function addSession(context: BrowserContext, session: ApiSession): 
 }
 
 /** FilePayload for page.setInputFiles, built from the shared fixtures. */
-export function filePayload(ext: FixtureExt, name: string, size?: number, seed?: string) {
-  const file = makeFile(ext, size, seed ?? name);
+export function filePayload(ext: FixtureExt, name: string, size?: number, seed?: string, pages = 1) {
+  const file = makeFile(ext, size, seed ?? name, pages);
   return { name, mimeType: file.mime, buffer: Buffer.from(file.bytes) };
 }
 

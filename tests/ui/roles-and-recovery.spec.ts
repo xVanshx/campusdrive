@@ -221,7 +221,8 @@ test.describe('roles, tenant isolation, recovery and responsive layouts', () => 
     await expect(page.locator('[data-testid="file-card"]')).toHaveCount(1);
 
     await page.locator('button[aria-label="Preview alpha-secret.pdf"]').first().click();
-    await expect(page.locator('[data-testid="pdf-preview-frame"]')).toBeVisible();
+    await expect(page.locator('[data-testid="pdf-canvas"]')).toBeVisible();
+    await expect(page.locator('[data-testid="pdf-page-indicator"]')).toHaveText('Page 1 of 1');
     await page.keyboard.press('Escape');
 
     await page.goto(`/app/analytics?w=${tenantA}`);

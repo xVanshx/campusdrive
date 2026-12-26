@@ -30,16 +30,24 @@ function padAfter(bytes: Uint8Array, extraBytes: number): Uint8Array {
   return Buffer.concat([Buffer.from(bytes), Buffer.from('\n%'), Buffer.alloc(extraBytes - 2, 'p')]);
 }
 
-/** Build a valid single-page PDF; extra size is appended as a PDF comment. */
-export function makePdf(extraBytes = 0, text = 'CampusDrive test document'): Uint8Array {
-  const content = `BT /F1 24 Tf 72 760 Td (${text.replace(/[()\\]/g, '')}) Tj ET`;
-  const objects = [
+/** Build a valid PDF with one or more pages; extra size is appended as a PDF comment. */
+export function makePdf(extraBytes = 0, text = 'CampusDrive test document', pageCount = 1): Uint8Array {
+  const safeText = text.replace(/[()\\]/g, '');
+  const count = Math.max(1, Math.floor(pageCount));
+  const fontObjNum = 3 + count * 2; // catalog(1), pages(2), then (page, content) pairs, font last
+  const objects: string[] = [
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
-    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Type /Pages /Kids [${Array.from({ length: count }, (_, i) => `${3 + i * 2} 0 R`).join(' ')}] /Count ${count} >>`,
   ];
+  for (let i = 0; i < count; i += 1) {
+    const contentObjNum = 4 + i * 2;
+    const content = `BT /F1 24 Tf 72 760 Td (${safeText}${count > 1 ? ` - page ${i + 1}` : ''}) Tj ET`;
+    objects.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${contentObjNum} 0 R /Resources << /Font << /F1 ${fontObjNum} 0 R >> >> >>`,
+    );
+    objects.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  }
+  objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
 
   let pdf = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
   const offsets: number[] = [];
@@ -184,17 +192,17 @@ export function makeDocx(extraBytes = 0, text = 'CampusDrive test document'): Ui
 }
 
 /** Create a valid file for the given extension with an approximate size. */
-export function makeFile(ext: FixtureExt, sizeBytes?: number, seed = ''): { bytes: Uint8Array; mime: string; defaultName: string } {
+export function makeFile(ext: FixtureExt, sizeBytes?: number, seed = '', pages = 1): { bytes: Uint8Array; mime: string; defaultName: string } {
   const mime = FIXTURE_MIME[ext];
   const defaultName = `sample.${ext}`;
   if (sizeBytes === undefined) {
-    const bytes = ext === 'pdf' ? makePdf(0, `CampusDrive ${seed}`.trim()) : ext === 'png' ? makePng() : ext === 'jpg' ? makeJpg() : makeDocx(0, `CampusDrive ${seed}`.trim());
+    const bytes = ext === 'pdf' ? makePdf(0, `CampusDrive ${seed}`.trim(), pages) : ext === 'png' ? makePng() : ext === 'jpg' ? makeJpg() : makeDocx(0, `CampusDrive ${seed}`.trim());
     return { bytes, mime, defaultName };
   }
   // Generate a minimal valid file, then pad it to the requested exact size.
   const base =
     ext === 'pdf'
-      ? Buffer.from(makePdf(0, `CampusDrive ${seed}`.trim()))
+      ? Buffer.from(makePdf(0, `CampusDrive ${seed}`.trim(), pages))
       : ext === 'png'
         ? Buffer.from(makePng())
         : ext === 'jpg'

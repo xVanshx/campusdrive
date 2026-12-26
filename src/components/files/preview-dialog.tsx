@@ -20,6 +20,7 @@ import type { FileDetail, FileType } from '@/lib/client/types';
 import { formatBytes, shortHash } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { FileTypeIcon } from './file-type-icon';
+import { PdfViewer } from './pdf-viewer';
 
 type PreviewInfo = {
   url: string;
@@ -88,7 +89,7 @@ export function PreviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl">
+      <DialogContent className={cn(preview?.kind === 'pdf' ? 'sm:max-w-5xl' : 'sm:max-w-4xl')}>
         <DialogHeader>
           <div className="flex items-start gap-3 pr-1">
             {file ? <FileTypeIcon type={file.type} /> : <Skeleton className="size-10 shrink-0 rounded-xl" />}
@@ -147,17 +148,9 @@ export function PreviewDialog({
             />
           ) : preview.kind === 'pdf' ? (
             <div>
-              <div className="overflow-hidden rounded-xl border border-border bg-white">
-                <iframe
-                  key={`${fileId}-${preview.versionNumber}-${reloadKey}`}
-                  src={`${preview.url}#view=FitH&toolbar=1&navpanes=0`}
-                  title={`PDF preview of ${preview.fileName}`}
-                  className="h-[62vh] min-h-[320px] w-full"
-                  data-testid="pdf-preview-frame"
-                />
-              </div>
+              <PdfViewer key={`${fileId}-${preview.versionNumber}`} url={preview.url} fileName={preview.fileName} />
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span>Use the viewer toolbar to change pages, zoom or print.</span>
+                <span>Rendered in the browser from a short-lived signed URL. Use the arrows to change pages.</span>
                 <a
                   href={preview.url}
                   target="_blank"
