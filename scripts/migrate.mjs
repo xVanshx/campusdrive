@@ -33,10 +33,29 @@ if (!url) {
   process.exit(1);
 }
 
+/**
+ * `pg` >= 8.16 treats sslmode=require/prefer/verify-ca like verify-full unless
+ * uselibpqcompat=true is present. Supabase pooler URLs use sslmode=require, so
+ * opt into libpq semantics for those modes (same rule as src/lib/db/connection-string.ts).
+ */
+function normalizeConnectionString(value) {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') return value;
+    const mode = parsed.searchParams.get('sslmode')?.toLowerCase();
+    if (!mode || !['require', 'prefer', 'verify-ca'].includes(mode) || parsed.searchParams.has('uselibpqcompat')) {
+      return value;
+    }
+    return `${value}${value.includes('?') ? '&' : '?'}uselibpqcompat=true`;
+  } catch {
+    return value;
+  }
+}
+
 const isLocal = /(^|[/@])(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/.test(url);
 const sslDisabled = /sslmode=disable/.test(url);
 const client = new pg.Client({
-  connectionString: url,
+  connectionString: normalizeConnectionString(url),
   ssl: isLocal || sslDisabled ? false : { rejectUnauthorized: false },
   connectionTimeoutMillis: 15000,
 });

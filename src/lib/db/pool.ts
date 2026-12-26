@@ -1,4 +1,5 @@
 import { Pool, type PoolClient } from 'pg';
+import { normalizePgConnectionString } from './connection-string';
 
 /**
  * PostgreSQL access for CampusDrive (Supabase Postgres).
@@ -21,7 +22,9 @@ export function getPool(): Pool {
     }
     const local = isLocalConnectionString(connectionString) || /sslmode=disable/.test(connectionString);
     const pool = new Pool({
-      connectionString,
+      // `pg` >= 8.16 treats sslmode=require as verify-full; see the helper for
+      // why Supabase's pooler URL needs libpq-compatible semantics.
+      connectionString: normalizePgConnectionString(connectionString),
       max: Number(process.env.DATABASE_POOL_MAX ?? 3),
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 10_000,
