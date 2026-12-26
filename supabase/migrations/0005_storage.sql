@@ -4,6 +4,10 @@
 -- not exist. Only the server (service-role key) reads and writes objects; no
 -- storage.objects policies are added, so anon/authenticated cannot list or read
 -- anything in this bucket.
+--
+-- If the SQL role cannot write to storage.buckets (older/newer Supabase
+-- variants), the migration still succeeds with a NOTICE: create a PRIVATE
+-- bucket named "campusdrive" manually in Storage → Buckets (see docs/DEPLOYMENT.md).
 
 do $$
 begin
@@ -29,9 +33,15 @@ begin
     exception when undefined_column then
       -- Older storage schemas may not have the limit columns; a private bucket
       -- with a minimal definition is still correct (the app enforces limits).
-      insert into storage.buckets (id, name, public)
-      values ('campusdrive', 'campusdrive', false)
-      on conflict (id) do update set public = false;
+      begin
+        insert into storage.buckets (id, name, public)
+        values ('campusdrive', 'campusdrive', false)
+        on conflict (id) do update set public = false;
+      exception when others then
+        raise notice 'CampusDrive: could not configure the storage bucket automatically (%). Create a PRIVATE bucket named "campusdrive" in Storage → Buckets.', sqlerrm;
+      end;
+    when others then
+      raise notice 'CampusDrive: could not configure the storage bucket automatically (%). Create a PRIVATE bucket named "campusdrive" in Storage → Buckets.', sqlerrm;
     end;
   end if;
 end
