@@ -4,7 +4,7 @@ import pg from 'pg';
 import { expect } from 'vitest';
 import { FIXTURE_MIME, makeDocx, makeFile, makeJpg, makePdf, makePng, type FixtureExt } from './fixtures';
 
-export const BASE_URL = process.env.TEST_BASE_URL || 'http://127.0.0.1:3100';
+export const BASE_URL = process.env.TEST_BASE_URL || 'http://localhost:3100';
 export const FAKE_URL = process.env.FAKE_URL || 'http://127.0.0.1:54321';
 export const TEST_DB_URL = process.env.TEST_DB_URL || 'postgresql://postgres@127.0.0.1:55432/campusdrive_test';
 export const ANON_KEY = process.env.FAKE_ANON_KEY || 'test-anon-key';
