@@ -12,6 +12,12 @@ A production-grade, multi-tenant SaaS cloud file vault for **ABES Engineering Co
 | --- | --- | --- |
 | ![Overview](docs/screenshots/overview.png) | ![Files](docs/screenshots/files-grid.png) | ![Analytics](docs/screenshots/analytics.png) |
 
+<p>
+  <a href="docs/demo/campusdrive-demo.mp4"><img src="docs/demo/campusdrive-demo-poster.jpg" alt="CampusDrive 2-minute demo video" width="100%" /></a>
+</p>
+
+> **▶ 2-minute demo video:** [`docs/demo/campusdrive-demo.mp4`](docs/demo/campusdrive-demo.mp4) — a narrated walkthrough recorded from the real production build (storyboard and transcript in [`docs/demo/`](docs/demo/README.md)).
+
 > **Author:** Vansh Saxena (`xVanshx`) · **Roll number:** 2500320101290 · **Repository:** https://github.com/xVanshx/campusdrive
 
 ---
@@ -31,7 +37,7 @@ CampusDrive is one cloud deployment shared by many independent campus tenants. A
 - **Expiring public share links** (`/s/{token}`) that live for exactly **10 minutes**, are stored only as SHA-256 hashes, can be revoked, and redirect to a 60-second signed Storage URL.
 - **Append-only activity logs** for uploads, downloads, share links, restores, deletes and workspace/membership events — no API and no database policy allows editing history.
 - **Storage analytics** (7 days / 30 days / all time) built from real snapshots recorded after every storage change, rendered with Recharts.
-- **Browser previews**: PDF viewer, zoomable image modal, DOCX information view with download.
+- **Browser previews**: in-app PDF viewer (PDF.js canvas rendered from a short-lived signed URL, with page navigation and fit-page / fit-width modes), zoomable image modal, DOCX information view with download.
 - **Premium, responsive UI** — light theme by default, optional dark theme, usable on phones, tablets and desktops.
 
 ### Screens in the product
@@ -43,7 +49,7 @@ CampusDrive is one cloud deployment shared by many independent campus tenants. A
 | **Onboarding** — create a workspace or join with an invite code | ![Onboarding](docs/screenshots/onboarding.png) |
 | **File manager** — grid/list views, search, filters, sorting, drag & drop, multi-select, context menus | ![Files](docs/screenshots/files-grid.png) |
 | **Upload dialog** — per-file progress, version detection, validation errors, remaining storage | ![Upload](docs/screenshots/upload-dialog.png) |
-| **Previews** — PDF (native viewer), images (zoom + fit), DOCX (safe info view) | ![Preview](docs/screenshots/preview-docx.png) |
+| **Previews** — PDF (PDF.js viewer with page navigation + fit modes), images (zoom + fit), DOCX (safe info view) | ![Preview](docs/screenshots/preview-docx.png) |
 | **Version history** — restore with confirmation; history is never rewritten | ![Versions](docs/screenshots/versions.png) |
 | **Share links** — one-time display, live countdown, copy and revoke | ![Share](docs/screenshots/share-dialog.png) |
 | **Shared Links page** — statuses (active / expired / revoked), access counts, revoke | ![Links](docs/screenshots/shared-links.png) |
@@ -256,7 +262,7 @@ Any function instance can serve any request, and restarting/redeploying the app 
 
 ### 3.11 Technology stack
 
-- **Next.js 15.5** (App Router, Route Handlers, Middleware), **React 19**, **TypeScript 5.9** (`strict: true`), **Tailwind CSS v4**, **Lucide** icons, **Recharts 3**, **React Hook Form + Zod**, **Sonner** toasts, **next-themes**, Radix UI primitives (Dialog, AlertDialog, DropdownMenu, Tooltip).
+- **Next.js 15.5** (App Router, Route Handlers, Middleware), **React 19**, **TypeScript 5.9** (`strict: true`), **Tailwind CSS v4**, **Lucide** icons, **Recharts 3**, **React Hook Form + Zod**, **Sonner** toasts, **next-themes**, Radix UI primitives (Dialog, AlertDialog, DropdownMenu, Tooltip), **PDF.js (`pdfjs-dist`)** for the in-app PDF preview.
 - **`pg`** (node-postgres) connecting to Supabase PostgreSQL's transaction pooler; **`@supabase/ssr` + `@supabase/supabase-js`** for auth cookies; direct `fetch` against Supabase Storage REST (service key, server only).
 - **Vitest** (unit, database, API suites), **Playwright** (browser suite).
 - No ORM, no state-management library, no UI kit template, no CSS-in-JS runtime.
@@ -292,7 +298,8 @@ campusdrive/
 ├── supabase/migrations/          # 0001 schema · 0002 helpers · 0003 RLS · 0004 workflows · 0005 bucket
 ├── scripts/                      # migrate.mjs, local-db.mjs, test runners, verify-persistence.mjs
 ├── tests/                        # unit/, db/, api/, ui/, support/ (fixtures + Supabase emulator)
-├── docs/                         # architecture diagram, DEPLOYMENT.md, TESTING.md, screenshots
+├── public/                       # pdf.worker.min.mjs (PDF.js worker served with the preview)
+├── docs/                         # architecture diagram, demo video, DEPLOYMENT.md, TESTING.md, screenshots
 ├── README.md · .env.example · next.config.ts · package.json
 ```
 
@@ -480,6 +487,7 @@ The complete step-by-step guide — Supabase project, migrations, storage bucket
 | Resource | Link |
 | --- | --- |
 | GitHub repository | https://github.com/xVanshx/campusdrive |
+| **2-minute demo video** | [`docs/demo/campusdrive-demo.mp4`](docs/demo/campusdrive-demo.mp4) · [storyboard & transcript](docs/demo/README.md) · [poster](docs/demo/campusdrive-demo-poster.jpg) |
 | Architecture diagram (PNG / SVG) | [`docs/architecture-diagram.png`](docs/architecture-diagram.png) · [`docs/architecture-diagram.svg`](docs/architecture-diagram.svg) |
 | Deployment guide | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 | Testing guide | [`docs/TESTING.md`](docs/TESTING.md) |
