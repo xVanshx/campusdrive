@@ -2,7 +2,9 @@
 
 **One cloud. Every club. Private spaces.**
 
-A production-grade, multi-tenant SaaS cloud file vault for **ABES Engineering College** — built for **ABES Cloud Hackathon 2026, Problem Statement 3**. Every club, department, society or student community gets its own isolated workspace with private object storage, a 15 MB quota, automatic versioning, expiring share links, activity logs and storage analytics.
+CampusDrive is a multi-tenant cloud file vault built for **ABES Engineering College** and submitted to **ABES Cloud Hackathon 2026, Problem Statement 3**. Every club, department, society or student community gets its own private workspace with a 15 MB storage quota, versioned files, expiring share links, an activity log and storage analytics.
+
+**Live app:** https://campusdrive2.vercel.app · **Health:** https://campusdrive2.vercel.app/health
 
 <p>
   <img src="docs/screenshots/landing-hero.png" alt="CampusDrive landing page" width="100%" />
@@ -16,9 +18,9 @@ A production-grade, multi-tenant SaaS cloud file vault for **ABES Engineering Co
   <a href="docs/demo/campusdrive-demo.mp4"><img src="docs/demo/campusdrive-demo-poster.jpg" alt="CampusDrive 2-minute demo video" width="100%" /></a>
 </p>
 
-> **▶ 2-minute demo video:** [`docs/demo/campusdrive-demo.mp4`](docs/demo/campusdrive-demo.mp4) — a narrated walkthrough recorded from the real production build (storyboard and transcript in [`docs/demo/`](docs/demo/README.md)).
+**2-minute demo video:** [`docs/demo/campusdrive-demo.mp4`](docs/demo/campusdrive-demo.mp4). It is a narrated walkthrough recorded from the production build; the storyboard and transcript are in [`docs/demo/README.md`](docs/demo/README.md).
 
-> **Author:** Vansh Saxena (`xVanshx`) · **Roll number:** 2500320101290 · **Repository:** https://github.com/xVanshx/campusdrive
+**Author:** Vansh Saxena (`xVanshx`) · **Roll number:** 2500320101290 · **Repository:** https://github.com/xVanshx/campusdrive
 
 ---
 
@@ -26,69 +28,70 @@ A production-grade, multi-tenant SaaS cloud file vault for **ABES Engineering Co
 
 ### What CampusDrive does
 
-CampusDrive is one cloud deployment shared by many independent campus tenants. A student signs up, creates a workspace for their club (or joins one with an invite code) and immediately gets a private file vault:
+CampusDrive is one deployment shared by many independent campus tenants. A student signs up, creates a workspace for their club (or joins one with an invite code) and gets a private file vault:
 
-- **Real authentication** with Supabase Auth (email + password, session cookies, email confirmation, password reset through PKCE email links).
-- **Workspaces (tenants)** with owner and member roles, invite codes that expire and have usage limits, member management and workspace settings.
-- **Private cloud storage** on Supabase Storage. PDF, PNG, JPG and DOCX files are validated by **magic bytes**, container structure (DOCX), declared MIME type and extension — never by the filename alone.
-- **15 MB storage quota** per workspace, enforced by the backend and the database with exact human-readable error messages, safe under concurrent uploads.
-- **Automatic versioning**: uploading a file with an existing name creates a new version; only the three most recent versions are kept; older versions can be restored by cloning them into a new version.
-- **SHA-256 content deduplication** within each tenant with reference counting — identical content is stored once and counted once; identical files in different tenants never share a physical object.
-- **Expiring public share links** (`/s/{token}`) that live for exactly **10 minutes**, are stored only as SHA-256 hashes, can be revoked, and redirect to a 60-second signed Storage URL.
-- **Append-only activity logs** for uploads, downloads, share links, restores, deletes and workspace/membership events — no API and no database policy allows editing history.
-- **Storage analytics** (7 days / 30 days / all time) built from real snapshots recorded after every storage change, rendered with Recharts.
-- **Browser previews**: in-app PDF viewer (PDF.js canvas rendered from a short-lived signed URL, with page navigation and fit-page / fit-width modes), zoomable image modal, DOCX information view with download.
-- **Premium, responsive UI** — light theme by default, optional dark theme, usable on phones, tablets and desktops.
+- **Authentication:** Supabase Auth handles email/password sign-in, session cookies, email confirmation and password reset links.
+- **Workspaces:** each workspace has an owner and members, invite codes with an expiry and usage limit, member management and settings.
+- **Private storage:** files live in Supabase Storage. PDF, PNG, JPG and DOCX uploads are checked by magic bytes, DOCX container structure, declared MIME type and extension, not just the file name.
+- **15 MB quota per workspace:** enforced in the API and in PostgreSQL, with readable error messages and safe handling of concurrent uploads.
+- **Versioning:** uploading a file with an existing name creates a new version. The three most recent versions are kept, and an older version can be restored by cloning it into a new version.
+- **SHA-256 deduplication:** identical content inside a workspace is stored once and counted once. Different workspaces never share a physical object.
+- **10-minute share links (`/s/{token}`):** tokens are stored only as SHA-256 hashes, can be revoked at any time, and redirect to a 60-second signed Storage URL.
+- **Activity log:** records uploads, downloads, share links, restores, deletes and workspace events. No API route or database policy allows editing history.
+- **Storage analytics:** usage, upload/download activity and file-type breakdown (7 days, 30 days or all time), built from snapshots taken after every storage change and drawn with Recharts.
+- **In-app previews:** PDFs render in a PDF.js canvas viewer with page navigation and fit-page/fit-width controls, images open in a zoomable viewer, and DOCX files show their details with a download button.
+- **Responsive UI:** light theme by default with an optional dark theme; works on phones, tablets and desktops.
 
 ### Screens in the product
 
 | | |
 | --- | --- |
-| **Public landing page** — hero, live product preview, features, how it works, security and infrastructure sections | ![Landing](docs/screenshots/landing-full.png) |
-| **Authentication** — split-screen login / register / forgot password / reset password | ![Login](docs/screenshots/login.png) |
-| **Onboarding** — create a workspace or join with an invite code | ![Onboarding](docs/screenshots/onboarding.png) |
-| **File manager** — grid/list views, search, filters, sorting, drag & drop, multi-select, context menus | ![Files](docs/screenshots/files-grid.png) |
-| **Upload dialog** — per-file progress, version detection, validation errors, remaining storage | ![Upload](docs/screenshots/upload-dialog.png) |
-| **Previews** — PDF (PDF.js viewer with page navigation + fit modes), images (zoom + fit), DOCX (safe info view) | ![Preview](docs/screenshots/preview-docx.png) |
-| **Version history** — restore with confirmation; history is never rewritten | ![Versions](docs/screenshots/versions.png) |
-| **Share links** — one-time display, live countdown, copy and revoke | ![Share](docs/screenshots/share-dialog.png) |
-| **Shared Links page** — statuses (active / expired / revoked), access counts, revoke | ![Links](docs/screenshots/shared-links.png) |
-| **Activity** — append-only audit trail with filters and date grouping | ![Activity](docs/screenshots/activity.png) |
-| **Analytics** — real storage trend, upload/download activity and deduplicated type distribution | ![Analytics](docs/screenshots/analytics.png) |
-| **Members** — roles, invite codes with expiry/usage limits, removal | ![Members](docs/screenshots/members.png) |
-| **Settings** — workspace, storage explanation and profile | ![Settings](docs/screenshots/settings.png) |
+| **Public landing page**: hero, live product preview, features, how it works, security and infrastructure sections | ![Landing](docs/screenshots/landing-full.png) |
+| **Authentication**: split-screen login, register, forgot password and reset password | ![Login](docs/screenshots/login.png) |
+| **Onboarding**: create a workspace or join with an invite code | ![Onboarding](docs/screenshots/onboarding.png) |
+| **File manager**: grid/list views, search, filters, sorting, drag & drop, multi-select and context menus | ![Files](docs/screenshots/files-grid.png) |
+| **Upload dialog**: per-file progress, version detection, validation errors and remaining storage | ![Upload](docs/screenshots/upload-dialog.png) |
+| **Previews**: PDF (PDF.js viewer with page navigation and fit modes), images (zoom and fit) and DOCX details | ![Preview](docs/screenshots/preview-docx.png) |
+| **Version history**: restore with confirmation; history is never rewritten | ![Versions](docs/screenshots/versions.png) |
+| **Share links**: one-time display, live countdown, copy and revoke | ![Share](docs/screenshots/share-dialog.png) |
+| **Shared Links page**: statuses (active, expired, revoked), access counts and revoke | ![Links](docs/screenshots/shared-links.png) |
+| **Activity**: append-only audit trail with filters and date grouping | ![Activity](docs/screenshots/activity.png) |
+| **Analytics**: storage trend, upload/download activity and deduplicated type distribution | ![Analytics](docs/screenshots/analytics.png) |
+| **Members**: roles, invite codes with expiry and usage limits, removal | ![Members](docs/screenshots/members.png) |
+| **Settings**: workspace, storage details and profile | ![Settings](docs/screenshots/settings.png) |
 | **Dark theme** and **mobile** layouts | ![Dark](docs/screenshots/dark-overview.png) ![Mobile](docs/screenshots/mobile-overview.png) |
 
 ### Roles and permissions
 
-| Action | Owner | Member | Outsider / other tenant |
-| --- | :-: | :-: | :-: |
-| List, search and preview files in the workspace | ✅ | ✅ | 404 |
-| Upload files and new versions | ✅ | ✅ | 404 |
-| Download files and older versions | ✅ | ✅ | 404 |
-| Restore an older version (clones into a new version) | ✅ | ✅ | 404 |
-| Create share links | ✅ | ✅ | 404 |
-| Revoke share links | ✅ (any link) | ✅ (own links only) | 404 |
-| Delete files | ✅ | ❌ 403 | 404 |
-| View members, activity, analytics, usage | ✅ | ✅ | 404 |
-| View the invite list, generate or revoke invite codes | ✅ | ❌ 403 / hidden | 404 |
-| Remove members / change workspace settings | ✅ | ❌ 403 / hidden | 404 |
-| Leave the workspace | ❌ (owners cannot orphan a workspace) | ✅ | — |
+| Action | Owner | Member | Other tenant / signed out |
+| --- | --- | --- | --- |
+| List, search and preview files in the workspace | Yes | Yes | 404 |
+| Upload files and new versions | Yes | Yes | 404 |
+| Download files and older versions | Yes | Yes | 404 |
+| Restore an older version (clones it into a new version) | Yes | Yes | 404 |
+| Create share links | Yes | Yes | 404 |
+| Revoke share links | Yes (any link) | Yes (own links only) | 404 |
+| Delete files | Yes | No (403) | 404 |
+| View members, activity, analytics and usage | Yes | Yes | 404 |
+| View invite list, generate or revoke invite codes | Yes | No (403, hidden) | 404 |
+| Remove members / change workspace settings | Yes | No (403, hidden) | 404 |
+| Leave the workspace | No (owners cannot orphan a workspace) | Yes | Not applicable |
 
-The UI never renders controls a role cannot use, **and** every API handler and PostgreSQL policy enforces the same matrix independently.
+The UI hides controls a role cannot use, and each API route and PostgreSQL policy enforces the same rules separately.
 
-### Honest project status
+### Project status
 
-- ✅ The full application is implemented and verified against real PostgreSQL (PostgreSQL 16 locally, Supabase PostgreSQL 17 in production) and a protocol-level Supabase Auth/Storage emulator — the exact production build is exercised end-to-end.
-- ✅ Automated tests pass: **30 unit tests, 22 database/RLS tests, 52 API/security tests, 8 Playwright browser tests**, plus a **server-restart persistence check** (details in [`docs/TESTING.md`](docs/TESTING.md)).
-- ✅ **Live on Vercel Hobby + Supabase Free:** **https://campusdrive2.vercel.app** · **https://campusdrive2.vercel.app/health** — Vercel project `campusdrive2` (linked to this repository's `main`, functions in `dub1`) and Supabase project `campusdrive` (`eu-west-1`, PostgreSQL 17, Auth, private bucket). `/health` reports `roll_no: "2500320101290"`, `problem: 3`, the real Vercel commit SHA, `status: "ok"` and `database: "ok"`. A live browser smoke test on the deployed build verified sign-up, workspace creation, multipart + 4 MB direct-to-storage uploads, PDF.js preview from signed Storage URLs, versioning/restore, share-link creation and revocation (`410`), activity, analytics, invite/join, role restrictions and **19 cross-tenant API probes returning `404`** with no data leakage; all test data was removed afterwards ([live verification details](docs/TESTING.md#6-live-deployment-verification)).
-- 🔁 To deploy your own copy on free tiers, follow [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (about 15 minutes).
+- The application is built and tested against real PostgreSQL (16 on the local test cluster, 17 on Supabase) and a local Supabase Auth/Storage protocol emulator, so the production build is exercised end to end.
+- Automated suites pass: **30 unit, 22 database/RLS, 52 API/security and 8 Playwright browser tests**, plus the **server-restart persistence check**. Details are in [`docs/TESTING.md`](docs/TESTING.md).
+- **Live on Vercel Hobby + Supabase Free:** **https://campusdrive2.vercel.app** and **https://campusdrive2.vercel.app/health**. The Vercel project `campusdrive2` tracks `main` of this repository (functions in `dub1`); the Supabase project `campusdrive` is in `eu-west-1` (PostgreSQL 17, Auth and a private Storage bucket). `/health` reports `roll_no: "2500320101290"`, `problem: 3`, the deployed commit SHA, `status: "ok"` and `database: "ok"`.
+- A live pass on 26 Dec 2026 checked sign-up, workspaces, multipart and 4 MB direct uploads, PDF.js previews from signed URLs, versioning and restore, share links and revocation (`410`), activity, analytics, invites, member join/leave/removal, role restrictions, the mobile layout and **19 cross-tenant API requests that all returned `404`**. Test data was removed afterwards. See [live verification details](docs/TESTING.md#6-live-deployment-verification).
+- To deploy your own copy on free tiers, follow [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (about 15 minutes).
 
 ---
 
 ## 2. System parameters
 
-All hackathon-specific values live in one file — [`src/config/app-config.ts`](src/config/app-config.ts) — and are mirrored in database constraints/policies so they cannot be bypassed by a direct API call.
+All fixed parameters are defined in [`src/config/app-config.ts`](src/config/app-config.ts) and mirrored in database constraints and RLS policies, so they cannot be bypassed with a direct API call.
 
 | Parameter | Value | Where it is enforced |
 | --- | --- | --- |
@@ -102,9 +105,9 @@ All hackathon-specific values live in one file — [`src/config/app-config.ts`](
 | Share token | 32 random bytes (`base64url`, 256 bits); only SHA-256 hash stored | `generateShareToken()` / `hashShareToken()`, `share_links.token_hash` |
 | Invite code | 16 chars × 32-symbol alphabet (80 bits), `XXXX-XXXX-XXXX-XXXX`; only SHA-256 hash stored | `generateInviteCode()`, `app_redeem_invite()` |
 | Roll number | `2500320101290` (in `app-config.ts`; `ROLL_NO` env overrides) | `GET /health` |
-| Commit hash | `VERCEL_GIT_COMMIT_SHA` (or `GIT_COMMIT_SHA`) | `GET /health` — never a fake value |
+| Commit hash | `VERCEL_GIT_COMMIT_SHA` (or `GIT_COMMIT_SHA`) | `GET /health` (read from the running deployment) |
 
-**These defaults are never silently changed.** If you genuinely need different limits, change `APP_CONFIG` *and* the matching SQL constraint/policy (they are commented with the parameter name), then re-run the test suites — several tests assert the exact numbers above.
+If a limit really needs to change, update `APP_CONFIG` and the matching SQL constraint or policy (both are commented with the parameter name), then rerun the test suites. Several tests assert the exact numbers above.
 
 Additional fixed limits: max 3 versions, max 200-char password, max 60-char workspace name, max 80-char profile name, page size ≤ 48 files, activity page ≤ 100 events, rate limits (below).
 
@@ -120,15 +123,15 @@ Additional fixed limits: max 3 versions, max 200-char password, max 60-char work
 
 | Layer | Service used | Service model | Why this model fits |
 | --- | --- | --- | --- |
-| Frontend (UI) | **Next.js 15 App Router + React 19 + TypeScript + Tailwind CSS + Recharts + Lucide + React Hook Form + Zod**, hosted on **Vercel Hobby** | **PaaS** (frontend + serverless hosting) | Zero server management, immutable deployments, global CDN, Git-based releases. The UI is delivered as static/SSR React from the same project that hosts the API. |
-| Backend / REST API | **Next.js Route Handlers on Vercel Serverless Functions (Node.js runtime)** + Edge Middleware | **PaaS / FaaS** | Stateless functions scale per request and need no servers; they are co-located with the frontend and deploy atomically with it. Free Hobby tier is sufficient for a hackathon. |
-| Database | **Supabase PostgreSQL 16** (managed Postgres with Row Level Security) | **PaaS** (managed database) | The *database itself* enforces tenant isolation via RLS and transactional guarantees (locks, constraints, triggers), not just application code. Managed backups, connection pooler and observability come for free. |
-| Authentication | **Supabase Auth (GoTrue)** | **SaaS / managed BaaS** | Handles password hashing, JWT sessions, email confirmation and password recovery links securely without us storing credentials. |
-| Object storage | **Supabase Storage** (S3-compatible, private bucket) | **SaaS / managed BaaS** | Files never touch the Vercel filesystem or function memory for downloads; the browser talks directly to storage via signed URLs, and large uploads go directly to storage through one-time signed upload URLs. |
+| Frontend (UI) | **Next.js 15 App Router + React 19 + TypeScript + Tailwind CSS + Recharts + Lucide + React Hook Form + Zod**, hosted on **Vercel Hobby** | **PaaS** (frontend + serverless hosting) | Vercel serves the UI from its CDN and deploys a new version on every push to `main`. Static and server-rendered React come from the same project as the API. |
+| Backend / REST API | **Next.js Route Handlers on Vercel Serverless Functions (Node.js runtime)** + Edge Middleware | **PaaS / FaaS** | Stateless functions scale per request and deploy together with the frontend. The live deployment runs them in `dub1`, next to the Supabase database. |
+| Database | **Supabase PostgreSQL 17** (managed Postgres with Row Level Security; PostgreSQL 16 on the local test cluster) | **PaaS** (managed database) | RLS enforces tenant isolation inside the database, alongside locks, constraints and triggers. Backups, the connection pooler and logs are managed by Supabase. |
+| Authentication | **Supabase Auth (GoTrue)** | **SaaS / managed BaaS** | Handles password hashing, JWT sessions, email confirmation and recovery links, so the app never stores passwords. |
+| Object storage | **Supabase Storage** (S3-compatible, private bucket) | **SaaS / managed BaaS** | File bytes travel directly between the browser and Supabase Storage through short-lived signed URLs; they do not pass through Vercel functions. Large uploads use one-time signed upload URLs. |
 | Source control & CI | **GitHub** | **SaaS** | Every push to `main` triggers a Vercel production deployment. |
-| Hosting for the test harness (not production) | Local PostgreSQL 16 + a Node test-only Supabase protocol emulator | Local | Lets automated tests run against the real production build without cloud credentials; never deployed with the app. |
+| Test harness (local only) | Local PostgreSQL 16 + a Node test-only Supabase protocol emulator | Local | Runs the automated suites against the real production build without needing cloud credentials. It is never deployed. |
 
-**Everything runs on free tiers:** Vercel Hobby, Supabase Free and GitHub. No paid hosting, no credit card, no other platform (no Render, AWS, GCP, DigitalOcean or Railway).
+**Everything runs on free tiers:** Vercel Hobby, Supabase Free and GitHub. Only these three services are used; there is no paid hosting or credit card.
 
 ### 3.2 Multi-tenancy and tenant isolation
 
@@ -137,14 +140,14 @@ CampusDrive is a *shared-database, shared-schema* multi-tenant system. Tenant is
 1. **Authentication (identity):** the user ID always comes from a verified Supabase Auth session cookie (`supabase.auth.getUser()`). It is never read from a request body, query string or header. Missing, forged or revoked sessions receive `401`.
 2. **Backend authorization (membership & role):** every handler resolves the resource first (file → tenant, tenant → membership) using the verified user and returns **404** for resources the caller cannot access (so the API does not confirm that another tenant's IDs exist). Owner-only operations (`DELETE file`, workspace update, invite management, member removal) return **403** for members. Tenant IDs supplied by the client are only ever used as *lookup keys*, never trusted as authorization.
 3. **PostgreSQL Row Level Security (database):** every user-scoped transaction runs as the non-privileged `campusdrive_app` role with the user's JWT claims set on the transaction (`request.jwt.claims`, `request.jwt.claim.sub`). RLS is enabled on **all 11 tables**; policies call `app_is_member(tenant_id)` and `app_is_owner(tenant_id)` (security-definer helpers). If application code forgot a `WHERE tenant_id = …`, PostgreSQL still returns zero rows. The database tests prove this by querying as tenant B with tenant A's exact IDs.
-4. **Private object storage (data):** the `campusdrive` bucket is private. No anonymous or authenticated storage policies exist; only the server's service-role key (never exposed to the browser) can sign URLs. Stored object paths are `tenants/{tenantId}/objects/{objectId}` — random UUIDs, no user file names, no path traversal. Object rows are also constrained to a tenant's own files by composite foreign keys (`file_versions(file_id, tenant_id)`, `share_links(file_id, tenant_id)`), so a row can never reference another tenant's file.
+4. **Private object storage (data):** the `campusdrive` bucket is private. No anonymous or authenticated storage policies exist; only the server's service-role key (never exposed to the browser) can sign URLs. Stored object paths are `tenants/{tenantId}/objects/{objectId}` (random UUIDs, no user file names, no path traversal). Object rows are also constrained to a tenant's own files by composite foreign keys (`file_versions(file_id, tenant_id)`, `share_links(file_id, tenant_id)`), so a row can never reference another tenant's file.
 
 Additional hardening:
 
 - **RLS policies are the only way** for `campusdrive_app` to reach data; the four workflow functions (`app_rate_limit`, `app_redeem_invite`, `app_resolve_share_link`, `app_record_share_download`) are `SECURITY DEFINER` with a pinned `search_path`, validate their inputs and `auth.uid()`, and are executable **only** by `campusdrive_app` (revoked from `PUBLIC`, `anon`, `authenticated`).
-- **Append-only history:** `activity_logs` and `storage_usage_history` have `SELECT`/`INSERT` policies only. No role — not even an owner — can `UPDATE` or `DELETE` them.
+- **Append-only history:** `activity_logs` and `storage_usage_history` have `SELECT`/`INSERT` policies only. No role, including an owner, can `UPDATE` or `DELETE` them.
 - **Tenant column protection:** a trigger forces `quota_bytes = 15728640` and makes `id`, `created_by`, `created_at`, `quota_bytes` immutable on `tenants`.
-- **Anon share resolution** runs in a transaction with no JWT claims (`withAnonymous`): RLS hides every table; only the two narrow share-link functions are executable.
+- **Anonymous share links** resolve in a transaction with no JWT claims (`withAnonymous`): RLS hides every table and only the two narrow share-link functions are executable.
 - **Direct PostgREST access** (if someone used the public anon key with a user JWT) is also covered by RLS for the standard `authenticated` role, and the workflow functions are not callable by it.
 - **Service-role key** is read only in server modules (`src/lib/storage.ts`) and is never sent to the browser. `.env*` files are git-ignored; `.env.example` contains placeholders only.
 
@@ -166,13 +169,13 @@ Normalised PostgreSQL schema in [`supabase/migrations/`](supabase/migrations):
 | `storage_usage_history` | Real usage snapshots after storage changes | `used_bytes, object_count, file_count, version_count, reason` |
 | `rate_limits` | Fixed-window counters shared across serverless instances | PK `key`; no direct table privileges for app roles |
 
-Migrations (`supabase/migrations/0001…0005`) create the schema, helper functions, RLS policies/grants, security-definer workflows and the private Storage bucket. They are applied once and tracked in `schema_migrations` by [`scripts/migrate.mjs`](scripts/migrate.mjs) — or can be pasted into the Supabase SQL editor in order.
+Migrations (`supabase/migrations/0001…0005`) create the schema, helper functions, RLS policies/grants, security-definer workflows and the private Storage bucket. They are applied once and tracked in `schema_migrations` by [`scripts/migrate.mjs`](scripts/migrate.mjs), or pasted into the Supabase SQL editor in order.
 
 ### 3.4 How object storage works
 
 - **Bucket:** `campusdrive`, created private (`public = false`, 15 MB file limit, four allowed MIME types).
 - **Layout:** immutable objects at `tenants/{tenantId}/objects/{objectId}`; direct uploads are staged at `tenants/{tenantId}/staging/{uploadId}` and removed after finalization.
-- **Server-only access:** uploads, sign, and delete calls use the service-role key from Vercel server code (`src/lib/storage.ts`).
+- **Server-only access:** upload, sign and delete calls use the service-role key from Vercel server code (`src/lib/storage.ts`).
 - **Downloads:** `GET /api/files/{id}/download` verifies session + membership, logs a `download`, asks Storage for a signed URL valid for **60 seconds**, and replies `302`. The bytes flow from Supabase Storage to the browser, not through Vercel.
 - **Uploads on Vercel Hobby:** function request bodies are capped at **4.5 MB**, so the client uses
   - **≤ 3.5 MB:** `POST /api/files` as `multipart/form-data` (drawn with real upload progress via XHR), or
@@ -188,7 +191,7 @@ Migrations (`supabase/migrations/0001…0005`) create the schema, helper functio
 - **Restore** never rewrites history: it appends a new version that points at the *same* storage object as the chosen older version (`restored_from_version` records the source). The oldest version is rotated out as usual. Restoring the current version is rejected (`400 already_current`).
 - `files` caches current `mime_type/size_bytes/sha256` for fast listing; the authoritative content lives in `file_versions → storage_objects`.
 
-### 3.6 How the quota is calculated (exactly)
+### 3.6 How the quota is calculated
 
 - **Used bytes** = `SUM(storage_objects.size_bytes)` for the tenant `WHERE ref_count > 0`. Because identical content within a tenant maps to one object, it is counted **once**, however many files/versions reference it. Objects are never shared across tenants, so each tenant is charged independently.
 - **Remaining** = `15 MB − used`; percentage = `used / quota × 100`.
@@ -196,7 +199,7 @@ Migrations (`supabase/migrations/0001…0005`) create the schema, helper functio
 - Before writing, the upload path computes the **projected** usage: `used + (new object ? size : 0) − (space freed by the version that will be evicted, if its object reaches ref_count 0)`. If a new physical object is needed and `size > quota − projectedUsed`, it rolls back with **HTTP 413** and the exact message:
   > `Upload rejected. This file requires 6 MB, but only 5 MB is available.`
   plus `details: { requiredBytes, availableBytes, quotaBytes, usedBytes, freedByVersionEvictionBytes }`.
-- Concurrent uploads are tested: five simultaneous 4 MB uploads on an empty workspace produce exactly three `201`s, two `413`s and 12 MB used — never more than 15 MB.
+- Concurrent uploads are tested: five simultaneous 4 MB uploads on an empty workspace produce exactly three `201`s, two `413`s and 12 MB used, never more than 15 MB.
 - Deleting a file cascades versions, decrements ref counts, removes zero-reference objects (after commit) and records a new snapshot; the freed space is immediately available.
 
 ### 3.7 How expiring share links work
@@ -210,12 +213,12 @@ Migrations (`supabase/migrations/0001…0005`) create the schema, helper functio
    - `expired` / `revoked` → **HTTP 410** HTML page with a clear message and **no file information**; unknown token → **404**;
    - on success it calls `app_record_share_download()` (increments `access_count`, sets `last_accessed_at`, appends an anonymous `download` activity event), signs a **60-second** Storage URL and returns `302`. Headers include `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`.
 5. Deleting a file cascades to its share links, so they stop working immediately.
-6. **Revoking:** the creator or a workspace owner can revoke an active link (`DELETE /api/share-links/{id}`); revocation is logged. Links are “shown once” by design — because only hashes are stored, the Shared Links page can copy a link only in the browser session that created it (kept in `sessionStorage`), otherwise it offers to generate a fresh link.
+6. **Revoking:** the creator or a workspace owner can revoke an active link (`DELETE /api/share-links/{id}`); revocation is logged. Links are "shown once" by design: only hashes are stored, so the Shared Links page can copy a link only in the browser session that created it (kept in `sessionStorage`). In any other session it offers to generate a fresh link.
 
 ### 3.8 How deduplication works
 
 - The server computes `SHA-256(bytes)` after content validation.
-- `storage_objects` has `UNIQUE (tenant_id, sha256)`. If a row exists in the same tenant, the upload (or restore) reuses it — no Storage `POST`, no extra quota — and the new `file_versions` row increments `ref_count` via trigger.
+- `storage_objects` has `UNIQUE (tenant_id, sha256)`. If a row exists in the same tenant, the upload or restore reuses it (no Storage `POST`, no extra quota) and the new `file_versions` row increments `ref_count` via trigger.
 - If the hash exists only in another tenant, a new object is created; nothing is shared across tenants (tested).
 - Deletion/pruning decrements `ref_count`; objects are removed only when `ref_count = 0`.
 
@@ -227,7 +230,7 @@ Neither the browser, Vercel functions nor middleware keep persistent application
 - metadata lives in Supabase PostgreSQL;
 - bytes live in Supabase Storage;
 - rate limits live in PostgreSQL (`rate_limits`);
-- share-link URLs are not stored (only hashes) — the browser's `sessionStorage` is merely a convenience copy cache and holds no authoritative data.
+- share-link URLs are not stored (only hashes); the browser's `sessionStorage` is just a copy cache and holds no authoritative data.
 
 Any function instance can serve any request, and restarting/redeploying the app loses nothing. The persistence check (`npm run verify:persistence`) restarts the Next.js server process mid-test and confirms the same session, file list, usage, activity and downloadable bytes remain.
 
@@ -235,7 +238,7 @@ Any function instance can serve any request, and restarting/redeploying the app 
 
 | Threat | Control |
 | --- | --- |
-| Cross-tenant read/write (IDOR) | Verified session → membership lookup → RLS-scoped queries; 404 on non-members; proven by 52 API tests (including 50+ cross-tenant attack attempts) and 22 DB tests |
+| Cross-tenant read/write (IDOR) | Verified session → membership lookup → RLS-scoped queries; 404 for non-members. Covered by 52 API tests (including 50+ cross-tenant attack attempts), 22 DB tests and 19 live cross-tenant probes, all returning 404 |
 | Privilege escalation (member → owner) | Role checks in code + RLS; only a workspace creator can insert the first owner membership; members cannot remove owners or edit workspace settings |
 | Forged uploads (renamed executables, fake DOCX, MIME spoofing) | Magic-byte signatures (`%PDF-`, PNG, JPEG), ZIP container check for `[Content_Types].xml` + `word/document.xml` + `wordprocessingml`, declared MIME vs actual vs extension, non-empty, filename sanitisation |
 | Quota bypass via races | Per-tenant `pg_advisory_xact_lock`, projection including evictions, DB constraint, concurrency tests |
@@ -307,48 +310,48 @@ campusdrive/
 
 ## 4. Proof of zero cost
 
-CampusDrive uses **only free tiers** and never asks for a card.
+CampusDrive runs entirely on free plans. None of them require a card.
 
 | Service | Plan used | What we use | Why it stays free for this project |
 | --- | --- | --- | --- |
-| **Vercel** | Hobby (free) | Static + SSR hosting, serverless functions, Edge middleware, Git deploys | A hackathon project’s traffic and function invocations sit well inside Hobby’s included monthly allowances. We deliberately avoid Pro-only features; large uploads bypass the Hobby 4.5 MB function-body limit by uploading straight to Storage. |
-| **Supabase** | Free | Auth (email/password), PostgreSQL, Storage (private bucket), pooler | 50,000 monthly active users far exceeds campus needs; 500 MB database, 1 GB storage and 5 GB egress are plenty for 15 MB workspaces (see the arithmetic below); email links use built-in SMTP (with provider rate limits), no paid SMTP needed. |
-| **GitHub** | Free | Public repository + push-to-deploy webhook | Public repos are free; Vercel’s GitHub integration is included in Hobby. |
-| **Domain / TLS** | Free | `*.vercel.app` + `*.supabase.co` subdomains | No custom domain or certificate is purchased. |
-| **Local verification** | — | Local PostgreSQL 16 + Node.js emulator | Development and the automated test suite run entirely on the developer’s machine (no cloud spend). |
+| **Vercel** | Hobby (free) | Static + SSR hosting, serverless functions, Edge middleware, Git deploys | Traffic and function invocations for a hackathon project fit inside Hobby's monthly allowances. No Pro-only features are used, and large uploads skip the 4.5 MB function-body limit by going straight to Storage. |
+| **Supabase** | Free | Auth (email/password), PostgreSQL, Storage (private bucket), pooler | The free plan includes 50,000 monthly active users, 500 MB database, 1 GB storage and 5 GB egress, which is plenty for 15 MB workspaces (see the arithmetic below). Auth emails use Supabase's built-in SMTP, so no paid mail service is needed. |
+| **GitHub** | Free | Public repository + push-to-deploy webhook | Public repositories are free, and Vercel's GitHub integration is included in Hobby. |
+| **Domain / TLS** | Free | `*.vercel.app` + `*.supabase.co` subdomains | The app uses the free platform subdomains; no custom domain or certificate is bought. |
+| **Local verification** | Not applicable | Local PostgreSQL 16 + Node.js emulator | Development and the automated suites run on the developer's machine with no cloud spend. |
 
-**Capacity arithmetic (no fabricated benchmarks — just the stated free-tier numbers):**
-- 50 workspaces × 15 MB = **750 MB** worst-case workspace data → fits in Supabase Free’s **1 GB** storage (leaving room for metadata). 20 workspaces would use at most 300 MB.
+**Capacity check against the published free-tier limits:**
+- 50 workspaces × 15 MB = **750 MB** worst-case workspace data → fits in Supabase Free's **1 GB** storage (leaving room for metadata). 20 workspaces would use at most 300 MB.
 - Database rows are tiny (UUIDs, hashes, names); even tens of thousands of files/versions/activity rows are a few megabytes of the 500 MB database allowance.
 - Download traffic goes browser ↔ Supabase Storage directly; signed URLs keep the free egress budget for actual file bytes. A 15 MB workspace fully downloaded 300 times would reach 5 GB; for typical club documents (a few hundred KB) this is thousands of downloads per month.
 - Only **one** Supabase project and **one** Vercel project are required.
 
-**Live deployment:** the production instance at **https://campusdrive2.vercel.app** runs on **Vercel Hobby** (project `campusdrive2`, function region `dub1`), a **Supabase Free** project (region `eu-west-1`, PostgreSQL 17, Auth and a private Storage bucket) and a public **GitHub Free** repository. No paid plan, add-on or card is used.
+**Live deployment:** **https://campusdrive2.vercel.app** runs on **Vercel Hobby** (project `campusdrive2`, function region `dub1`), a **Supabase Free** project (`eu-west-1`, PostgreSQL 17, Auth and a private Storage bucket) and a public **GitHub Free** repository. No paid plan, add-on or card is used.
 
-**How to verify zero cost yourself:** create the Supabase project on the Free plan (no card required), import the repository in Vercel choosing the **Hobby** plan (no card required), and use the public GitHub repository. Every service’s dashboard shows the plan as Hobby/Free, and no billing profile is needed. Provider limits and quotas can change; check the current pricing pages before relying on a specific number.
+**Checking the plans:** the Supabase project is on the Free plan, the Vercel project is on Hobby and the GitHub repository is public. Each dashboard shows the current plan, and no billing profile is set up. Provider limits can change, so check the current pricing pages before relying on a specific number.
 
 ---
 
 ## 5. Scaling to 800 users
 
-**Assumptions for the estimate** (stated explicitly, not measured): 800 registered users organised into ~40–60 workspaces, roughly 15–25 % active on a busy day (~150 daily active users), peak bursts of 10–20 concurrent requests during club deadlines, files mostly under 2 MB, occasional 5–15 MB uploads. These are planning assumptions — no synthetic benchmark numbers are claimed.
+**Assumptions:** 800 registered users across roughly 40–60 workspaces, about 15–25% active on a busy day (~150 daily active users), peak bursts of 10–20 concurrent requests during club deadlines, most files under 2 MB with occasional 5–15 MB uploads. These are planning assumptions, not measured benchmarks.
 
 ### Expected bottlenecks and how the architecture handles them
 
 | Bottleneck | Why it appears | Current design / mitigation | What to do if load grows beyond the estimate |
 | --- | --- | --- | --- |
-| **PostgreSQL connections** | Each serverless instance holds its own `pg.Pool`; Vercel scales instances horizontally on demand, and Supabase Free limits direct connections. | Every function uses Supabase’s **transaction pooler** (Supavisor, port 6543) so many short-lived clients multiplex onto few Postgres backends. `DATABASE_POOL_MAX` defaults to **3** per instance with 10 s idle release and `allowExitOnIdle`. Queries are simple and indexed; no long-held connections. | Lower `DATABASE_POOL_MAX` to 1–2, co-locate the Vercel region with the Supabase region (e.g. `iad1` ↔ `us-east-1`) to shorten transaction time, or move to a larger pooler compute tier if concurrency grows. |
-| **Serverless execution limits** | Vercel Hobby functions have a 4.5 MB request-body cap and a default/max duration of 300 s; cold starts add latency. | Files > 3.5 MB never pass through a function body — the browser uses a **one-time signed upload URL** and the finalize call only downloads, validates and stores metadata (~1–2 s for 15 MB). All routes are stateless and independently scalable. Heavy upload work is bounded to one tenant at a time. | Fine for 800 users. If CPU-heavy validation grows, stream hashing/zip checks or move finalize to a background queue; Vercel Pro raises limits without code changes. |
-| **Write contention per tenant** | Quota correctness requires serialising uploads/restores/deletes per workspace via an advisory lock. | Lock scope is **per tenant**: 40–60 workspaces proceed in parallel; inside a workspace uploads are short. The quota is only 15 MB, so each workspace can hold at most a handful of maximum-size uploads. | If many members of one large workspace upload simultaneously, lock waits grow linearly; watch lock wait time and, if needed, switch from “upload blob inside lock” to “upload to staging outside the lock, reserve/check/commit inside the lock” (the staging flow already exists). |
+| **PostgreSQL connections** | Each serverless instance holds its own `pg.Pool`; Vercel scales instances horizontally on demand, and Supabase Free limits direct connections. | Every function uses Supabase's **transaction pooler** (Supavisor, port 6543) so many short-lived clients multiplex onto few Postgres backends. `DATABASE_POOL_MAX` defaults to **3** per instance with 10 s idle release and `allowExitOnIdle`. Queries are simple and indexed; no long-held connections. | Lower `DATABASE_POOL_MAX` to 1–2, keep the Vercel function region next to the Supabase region (this deployment uses `dub1` with `eu-west-1`) to shorten transaction time, or move to a larger pooler compute tier if concurrency grows. |
+| **Serverless execution limits** | Vercel Hobby functions have a 4.5 MB request-body cap and a default/max duration of 300 s; cold starts add latency. | Files > 3.5 MB never pass through a function body: the browser uses a **one-time signed upload URL** and the finalize call only downloads, validates and stores metadata (~1–2 s for 15 MB). All routes are stateless and independently scalable. Heavy upload work is bounded to one tenant at a time. | Fine for 800 users. If CPU-heavy validation grows, stream hashing/zip checks or move finalize to a background queue; Vercel Pro raises limits without code changes. |
+| **Write contention per tenant** | Quota correctness requires serialising uploads/restores/deletes per workspace via an advisory lock. | Lock scope is **per tenant**: 40–60 workspaces proceed in parallel; inside a workspace uploads are short. The quota is only 15 MB, so each workspace can hold at most a handful of maximum-size uploads. | If many members of one large workspace upload simultaneously, lock waits grow linearly; watch lock wait time and, if needed, switch from "upload blob inside lock" to "upload to staging outside the lock, reserve/check/commit inside the lock" (the staging flow already exists). |
 | **Database read load** (lists, activity, analytics) | Every dashboard page issues several API calls; analytics scans snapshots and activity rows. | All hot paths use indexes (`files(tenant_id, updated_at)`, `activity_logs(tenant_id, id desc)`, `file_versions(file_id, version_number)`, `usage_history(tenant_id, recorded_at)`); per-day snapshot lookup is an index-limited subquery; ranges are clamped to workspace creation; list pages are paginated (≤ 48 items). | Add daily rollup tables or materialised views for analytics when row counts reach millions; cache `/api/tenants` per request; move heavy reports to on-demand background jobs. |
-| **Supabase Storage bandwidth** | Uploads/downloads/evictions move file bytes; free egress is limited. | Bytes bypass Vercel entirely (direct browser ↔ Storage via signed URLs and signed uploads), so Vercel’s bandwidth and function time stay small. Deduplication reduces stored bytes; evicting/pruning removes unshared objects; signed URLs expire in 60 s so links cannot be shared as a CDN. | Monitor Storage egress; if it approaches the free quota, add cache headers for previews or move to a paid Supabase tier or S3-compatible storage — the `src/lib/storage.ts` adapter isolates that change. |
-| **Authentication round trips** | Middleware and API handlers each call Supabase Auth `getUser` (network hop). | Sessions are refreshed in Edge middleware close to the user; API calls are same-region to Supabase. For 800 users the request volume is small. | Verify JWTs locally with Supabase’s JWKS (`jose`) instead of a network call; cache JWKS; optionally skip the middleware check on `/api/*` and rely on the handler. |
+| **Supabase Storage bandwidth** | Uploads/downloads/evictions move file bytes; free egress is limited. | Bytes bypass Vercel entirely (direct browser ↔ Storage via signed URLs and signed uploads), so Vercel's bandwidth and function time stay small. Deduplication reduces stored bytes; evicting/pruning removes unshared objects; signed URLs expire in 60 s so links cannot be shared as a CDN. | Monitor Storage egress; if it approaches the free quota, add cache headers for previews or move to a paid Supabase tier or S3-compatible storage, since the `src/lib/storage.ts` adapter isolates that change. |
+| **Authentication round trips** | Middleware and API handlers each call Supabase Auth `getUser` (network hop). | Sessions are refreshed in Edge middleware close to the user; API calls are same-region to Supabase. For 800 users the request volume is small. | Verify JWTs locally with Supabase's JWKS (`jose`) instead of a network call; cache JWKS; optionally skip the middleware check on `/api/*` and rely on the handler. |
 | **Rate limiting** | Counters live in PostgreSQL to work across serverless instances. | Fixed-window updates are single-row upserts by primary key on **per-user/per-token keys**; only hot keys contend (e.g., a single share link opened 60 times/min is blocked at 61). Limits protect brute-force and abuse paths. | Swap the `app_rate_limit()` implementation for Upstash/Redis (an external service) if counter writes show up in DB metrics; the service interface stays the same. |
 | **Cold starts & bundle size** | Serverless instances are created on demand; large bundles slow cold starts. | Small dependency set; charts only in client bundles; `pg` externalised; server routes use the Node runtime only where needed. | Keep an eye on p95 latency; Vercel Fluid compute/Pro or a warm-provisioned runtime helps if cold starts become visible. |
 | **Vercel Hobby is non-commercial** | Hobby has usage allowances and prohibits commercial use. | CampusDrive is a non-commercial hackathon project, so Hobby fits. | If the college later runs this as a production service, move to an approved paid tier (still the same architecture). |
-| **Free-tier ceilings overall** | 800 users is far below Supabase’s 50k MAU and modest for Vercel invocations, but a viral launch or huge file sharing could hit quotas. | Quotas are tiny by design (15 MB per workspace, 10-minute links, 3 versions); dedup saves space; most work is I/O-bound and short. | Track usage dashboards. The first limits likely reached would be Storage egress and database compute; both have straightforward, architecture-preserving upgrades. |
+| **Free-tier ceilings overall** | 800 users is far below Supabase's 50k MAU and modest for Vercel invocations, but a viral launch or huge file sharing could hit quotas. | Quotas are tiny by design (15 MB per workspace, 10-minute links, 3 versions); dedup saves space; most work is I/O-bound and short. | Track usage dashboards. The first limits likely reached would be Storage egress and database compute; both have straightforward, architecture-preserving upgrades. |
 
-### What would be measured before scaling up (not invented here)
+### What to measure before scaling up
 
 - p50/p95 latency for `GET /api/files` and `POST /api/files` (including lock wait time).
 - Supavisor pooler wait time and active connections during peak.
@@ -358,13 +361,13 @@ CampusDrive uses **only free tiers** and never asks for a card.
 
 ### Elasticity summary
 
-Stateless functions scale horizontally; PostgreSQL’s pooler multiplexes connections; the per-tenant advisory lock keeps correctness without global serialisation; object storage scales independently and is reached directly from browsers. Nothing in the request path needs sticky sessions or a single server, so **800 users is comfortably within the intended range** on free tiers, with clear upgrade paths if the project outgrows them.
+Stateless functions scale horizontally, Supavisor pools database connections, and the per-tenant advisory lock keeps quota writes correct without serialising everything. Object storage scales on its own and browsers talk to it directly. Nothing in the request path needs sticky sessions or a single server, so 800 users fits within the free-tier limits; the table above lists the upgrades to consider if usage grows beyond that.
 
 ---
 
 ## 6. Setup and API
 
-### 6.1 Quick start (local development against your Supabase project)
+### 6.1 Quick start (local development)
 
 ```bash
 git clone https://github.com/xVanshx/campusdrive.git
@@ -375,13 +378,13 @@ npm run db:migrate                # applies supabase/migrations/*.sql via DIRECT
 npm run dev                       # http://localhost:3000
 ```
 
-In **Supabase → Authentication → URL Configuration**, set:
-- Site URL: `http://localhost:3000` (and later your Vercel URL)
-- Redirect URLs: `http://localhost:3000/auth/callback`, `https://<your-app>.vercel.app/auth/callback`
+In **Supabase → Authentication → URL Configuration**, set the Site URL to `http://localhost:3000` for local work and add these Redirect URLs:
+- `http://localhost:3000/auth/callback`
+- `https://campusdrive2.vercel.app/auth/callback` (use your own deployment URL if you deploy a copy)
 
-Then sign up at `/register`; if “Confirm email” is enabled you will receive a verification link (built-in Supabase email is rate-limited, so for testing a few accounts you can temporarily disable email confirmation in **Authentication → Providers → Email** or configure custom SMTP).
+Then sign up at `/register`; if "Confirm email" is enabled you will receive a verification link (built-in Supabase email is rate-limited, so for testing a few accounts you can temporarily disable email confirmation in **Authentication → Providers → Email** or configure custom SMTP).
 
-**Offline development / tests without Supabase credentials:** the automated suites start a throwaway local PostgreSQL cluster and a test-only emulator ([details](docs/TESTING.md)) — no cloud accounts needed:
+**Offline development / tests without Supabase credentials:** the automated suites start a throwaway local PostgreSQL cluster and a test-only emulator ([details](docs/TESTING.md)). No cloud accounts are needed:
 
 ```bash
 npm run test:unit                 # 30 unit tests (no database)
@@ -395,21 +398,21 @@ Requirements: Node.js ≥ 20.9 (tested on Node 26), npm, and PostgreSQL 16 binar
 
 ### 6.2 Environment variables
 
-| Variable | Required | Exposed to browser | Purpose |
-| --- | :-: | :-: | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | yes (inlined at build) | Supabase project URL (Auth + Storage) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | yes | Public anon/publishable key used by `@supabase/ssr` |
-| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | **no — server only** | Storage upload/sign/delete (bypasses storage RLS) |
-| `DATABASE_URL` | ✅ | no | Supabase Postgres **transaction pooler** URI (port 6543, `sslmode=require`) |
-| `DIRECT_URL` | optional | no | Direct/session URI (port 5432) for `npm run db:migrate`; falls back to `DATABASE_URL` |
-| `SUPABASE_STORAGE_BUCKET` | optional | no | Defaults to `campusdrive` |
-| `ROLL_NO` | recommended | no | Roll number returned by `GET /health`; defaults to the configured `2500320101290` |
-| `NEXT_PUBLIC_APP_URL` | optional | yes | Public origin used when building share URLs (falls back to request origin) |
-| `DATABASE_POOL_MAX` | optional | no | pg pool size per function instance (default 3) |
+| Variable | Required | Browser-visible | Purpose |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Yes (inlined at build) | Supabase project URL (Auth + Storage) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Yes | Public anon/publishable key used by `@supabase/ssr` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | No (server only) | Storage upload, sign and delete calls; bypasses storage RLS |
+| `DATABASE_URL` | Yes | No | Supabase Postgres transaction pooler URI (port 6543, `sslmode=require`) |
+| `DIRECT_URL` | Optional | No | Direct/session URI (port 5432) used by `npm run db:migrate`; falls back to `DATABASE_URL` |
+| `SUPABASE_STORAGE_BUCKET` | Optional | No | Defaults to `campusdrive` |
+| `ROLL_NO` | Recommended | No | Roll number returned by `GET /health`; defaults to `2500320101290` |
+| `NEXT_PUBLIC_APP_URL` | Optional | Yes | Public origin used when building share URLs; falls back to the request origin |
+| `DATABASE_POOL_MAX` | Optional | No | pg pool size per function instance (default 3) |
 
 `VERCEL_GIT_COMMIT_SHA` is injected automatically by Vercel and reported as `commit` by `/health`. `.env.local` is git-ignored; `.env.example` lists every variable with placeholders only.
 
-`DATABASE_URL` should be the **transaction pooler** URI (port 6543) ending in `?sslmode=require`. Since `pg` 8.16 treats `sslmode=require` like `verify-full`, [`src/lib/db/connection-string.ts`](src/lib/db/connection-string.ts) (and [`scripts/migrate.mjs`](scripts/migrate.mjs)) add `uselibpqcompat=true` for `require`/`prefer`/`verify-ca` so Supabase's pooler certificate is accepted as documented; `disable` and `verify-full` are left untouched.
+`DATABASE_URL` should be the **transaction pooler** URI (port 6543) ending in `?sslmode=require`. Since `pg` 8.16 treats `sslmode=require` like `verify-full`, [`src/lib/db/connection-string.ts`](src/lib/db/connection-string.ts) and [`scripts/migrate.mjs`](scripts/migrate.mjs) add `uselibpqcompat=true` for `require`, `prefer` and `verify-ca` so Supabase's pooler certificate is accepted. `disable` and `verify-full` are left unchanged.
 
 ### 6.3 REST API reference
 
@@ -431,7 +434,7 @@ Requirements: Node.js ≥ 20.9 (tested on Node 26), npm, and PostgreSQL 16 binar
 | `GET` | `/api/tenants/{id}/analytics?range=7d\|30d\|all` | member | Real snapshot/activity series, summary, type distribution |
 | `GET` | `/api/tenants/{id}/members` | member | Member list with roles, names, emails |
 | `DELETE` | `/api/tenants/{id}/members/{userId}` | owner (or self for members) | Remove a member or leave the workspace; owners cannot be removed |
-| `GET` `POST` | `/api/tenants/{id}/invites` | owner | List invite metadata / generate code `{ expiresInHours 1–168, maxUses 1–50 }` — plaintext code returned once |
+| `GET` `POST` | `/api/tenants/{id}/invites` | owner | List invite metadata / generate code `{ expiresInHours 1–168, maxUses 1–50 }`; the plaintext code is returned once |
 | `DELETE` | `/api/tenants/{id}/invites/{inviteId}` | owner | Revoke an active invite code |
 | `GET` | `/api/tenants/{id}/share-links?status=all\|active\|expired\|revoked&limit=` | member | Share-link list with statuses, access counts and `canRevoke` |
 | `DELETE` | `/api/share-links/{id}` | creator or owner | Revoke a share link immediately |
@@ -452,16 +455,16 @@ Status codes used: `200`, `201`, `302`, `400` (validation / invalid invite), `40
 
 ```bash
 # Health (public)
-curl -s https://YOUR-PROJECT.vercel.app/health
-# → {"roll_no":"…","problem":3,"commit":"<git sha>","status":"ok", …}
+curl -s https://campusdrive2.vercel.app/health
+# → {"roll_no":"2500320101290","problem":3,"commit":"<deployed commit>","status":"ok", …}
 
-# Public share link: 302 to a short-lived signed Storage URL, or 410 HTML if expired
-curl -i https://YOUR-PROJECT.vercel.app/s/<43-char-token>
+# Public share link: 302 to a short-lived signed Storage URL, or an HTML 410 page if expired/revoked
+curl -i https://campusdrive2.vercel.app/s/<43-char-token>
 
-# Authenticated upload with the session cookies from Supabase Auth
-curl -X POST https://YOUR-PROJECT.vercel.app/api/files \
-  -H "Cookie: <supabase session cookies>" \
-  -F "tenantId=<uuid>" -F "file=@report.pdf;type=application/pdf"
+# Authenticated upload (use the session cookies from Supabase Auth and a real workspace UUID)
+curl -X POST https://campusdrive2.vercel.app/api/files \
+  -H "Cookie: <supabase-session-cookies>" \
+  -F "tenantId=<workspace-uuid>" -F "file=@report.pdf;type=application/pdf"
 ```
 
 ### 6.4 Tests and verification
@@ -478,13 +481,13 @@ See [`docs/TESTING.md`](docs/TESTING.md) for what every suite covers. Summary fr
 | TypeScript | `npx tsc --noEmit` | no errors |
 | Production build | `npm run build` | succeeds |
 
-The API and UI suites run the real production bundle against real PostgreSQL and a test-only emulator of Supabase Auth/Storage (no cloud accounts required). They are **not** a substitute for the final cloud deployment step in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+The API and UI suites run the production bundle against PostgreSQL 16 and the local Auth/Storage emulator. The deployed app at **https://campusdrive2.vercel.app** was tested separately on 26 Dec 2026 against real Supabase and Vercel: a 63-check browser and API pass covered every feature on desktop and mobile, with RLS and cross-tenant isolation also checked directly against the database. See [`docs/TESTING.md`](docs/TESTING.md) for details.
 
 ### 6.5 Deployment
 
-The live deployment is **https://campusdrive2.vercel.app** (`/health` → `status: "ok"`, `database: "ok"`). Every push to `main` on `xVanshx/campusdrive` deploys to production automatically; the Vercel project's function region (`dub1`) is co-located with the Supabase project (`eu-west-1`).
+The app is live at **https://campusdrive2.vercel.app** (`/health` reports `status: "ok"` and `database: "ok"`). Every push to `main` on `xVanshx/campusdrive` deploys to production automatically. The Vercel function region (`dub1`) is next to the Supabase project (`eu-west-1`). Email confirmation is turned off on the live instance so demo sign-ups work immediately; it can be enabled under Supabase → Authentication → Providers → Email.
 
-The complete step-by-step guide for deploying your own copy — Supabase project, migrations, storage bucket, auth URLs, Vercel import, environment variables, `ROLL_NO`, verification checklist and troubleshooting — is in **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**.
+For the full walkthrough of deploying your own copy (Supabase project, migrations, storage bucket, auth URLs, Vercel import, environment variables, `ROLL_NO`, verification checklist and troubleshooting), see **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**.
 
 ---
 
@@ -502,22 +505,22 @@ The complete step-by-step guide for deploying your own copy — Supabase project
 | Application config (fixed parameters) | [`src/config/app-config.ts`](src/config/app-config.ts) |
 | Database migrations | [`supabase/migrations/`](supabase/migrations) |
 | **Live application** | **https://campusdrive2.vercel.app** |
-| **Health endpoint** | **https://campusdrive2.vercel.app/health** — returns roll number `2500320101290`, problem `3`, the live Vercel commit SHA, `status: "ok"` and `database: "ok"` |
+| **Health endpoint** | **https://campusdrive2.vercel.app/health**: returns roll number `2500320101290`, problem `3`, the live Vercel commit SHA, `status: "ok"` and `database: "ok"` |
 | Supabase dashboard | https://supabase.com/dashboard |
 | Vercel dashboard | https://vercel.com/dashboard |
 
-> Live deployment verified on 26 December 2026: `/health` reports `status: "ok"` and `database: "ok"`, and the live browser smoke test + cross-tenant isolation probes passed (see [docs/TESTING.md](docs/TESTING.md#6-live-deployment-verification)).
+The live deployment was verified on 26 December 2026: `/health` reports `status: "ok"` and `database: "ok"`, and the 63-check browser/API pass plus cross-tenant isolation probes succeeded (see [docs/TESTING.md](docs/TESTING.md#6-live-deployment-verification)).
 
 ---
 
 ## 8. Declaration
 
-I declare that this project was built for **ABES Engineering College, Cloud Hackathon 2026 — Problem Statement 3 (CampusDrive)**, and that:
+I declare that this project was built for **ABES Engineering College, Cloud Hackathon 2026, Problem Statement 3 (CampusDrive)**, and that:
 
-1. **Originality:** the application design, database schema, RLS policies, API, interface and tests were created for this hackathon. Open-source libraries are used under their respective licences (Next.js, React, Supabase SDKs, Tailwind CSS, Recharts, Lucide, React Hook Form, Zod, Radix UI, Sonner, next-themes, pg, PDF.js (`pdfjs-dist`), Vitest, Playwright).
-2. **Use of AI tools (required disclosure):** AI coding assistants were used to accelerate scaffolding, implementation review, test authoring and documentation. Every part of the implementation has been reviewed and is understood by the author, who can explain the architecture, tenant isolation model, quota/deduplication logic, share-link flow and security controls.
-3. **No fabricated results:** there are no fake APIs, no mock data in the application, no invented benchmarks, and no claims of a successful cloud deployment in this repository. Test results quoted in this README come from the automated suites in this repository; the live deployment status is stated honestly in section 1 and must be completed by the student as described in `docs/DEPLOYMENT.md`.
-4. **Secrets:** no service-role keys, database passwords, API tokens or other credentials are committed to this repository. Environment variables are supplied at runtime (`.env.example` contains placeholders only).
-5. **Zero cost:** only free tiers are required (Vercel Hobby, Supabase Free, GitHub). No paid services are used and no payment details are requested.
+1. **Originality:** I designed the application, database schema, RLS policies, API, interface and tests for this hackathon. Open-source libraries are used under their own licences: Next.js, React, Supabase SDKs, Tailwind CSS, Recharts, Lucide, React Hook Form, Zod, Radix UI, Sonner, next-themes, `pg`, PDF.js (`pdfjs-dist`), Vitest and Playwright.
+2. **AI tools:** AI coding assistants were used for parts of the scaffolding, implementation review, tests and documentation. I have reviewed the whole codebase and can explain how it works, including tenant isolation with RLS, quota and deduplication, versioning and the share-link flow.
+3. **Results:** there are no fake APIs, mock application data or invented benchmarks. Test numbers come from the suites in this repository, and the live deployment at https://campusdrive2.vercel.app was tested against real Supabase and Vercel services.
+4. **Secrets:** no service-role keys, database passwords, API tokens or other credentials are committed to this repository. Environment variables are supplied at runtime, and `.env.example` contains placeholder values only.
+5. **Cost:** the project uses only free tiers (Vercel Hobby, Supabase Free and GitHub Free) and does not need any paid service or payment details.
 
 **Author:** Vansh Saxena · **Roll number:** 2500320101290 · **Institution:** ABES Engineering College · **Event:** Cloud Hackathon 2026 · **Problem Statement:** 3
