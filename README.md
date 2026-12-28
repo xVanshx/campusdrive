@@ -20,6 +20,8 @@ CampusDrive is a multi-tenant cloud file vault built for **ABES Engineering Coll
 
 **2-minute demo video:** [`docs/demo/campusdrive-demo.mp4`](docs/demo/campusdrive-demo.mp4). It is a narrated walkthrough recorded from the production build; the storyboard and transcript are in [`docs/demo/README.md`](docs/demo/README.md).
 
+**Slides:** [PowerPoint](docs/CampusDrive-Presentation.pptx) · [PDF](docs/CampusDrive-Presentation.pdf) (12 slides).
+
 **Author:** Vansh Saxena (`xVanshx`) · **Roll number:** 2500320101290 · **Repository:** https://github.com/xVanshx/campusdrive
 
 ---
@@ -497,6 +499,7 @@ For the full walkthrough of deploying your own copy (Supabase project, migration
 | --- | --- |
 | GitHub repository | https://github.com/xVanshx/campusdrive |
 | **2-minute demo video** | [`docs/demo/campusdrive-demo.mp4`](docs/demo/campusdrive-demo.mp4) · [storyboard & transcript](docs/demo/README.md) · [poster](docs/demo/campusdrive-demo-poster.jpg) |
+| **Presentation (12 slides)** | [PowerPoint](docs/CampusDrive-Presentation.pptx) · [PDF](docs/CampusDrive-Presentation.pdf) |
 | Architecture diagram (PNG / SVG) | [`docs/architecture-diagram.png`](docs/architecture-diagram.png) · [`docs/architecture-diagram.svg`](docs/architecture-diagram.svg) |
 | Deployment guide | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 | Testing guide | [`docs/TESTING.md`](docs/TESTING.md) |
